@@ -90,12 +90,27 @@ select{padding:9px 12px;border:1px solid var(--border);border-radius:9px;backgro
 999 — nine hundred and ninety-nine
 </div>
 </div>
+<div class="card">
+<h2>Тысячи, миллионы и миллиарды: 1 000–1 000 000 000</h2>
+<p class="muted">Большие числа делятся на группы по три цифры справа налево: тысячи, миллионы и миллиарды.</p>
+<div class="grid">
+<div class="num"><strong>1,000</strong><span>one thousand</span></div>
+<div class="num"><strong>12,000</strong><span>twelve thousand</span></div>
+<div class="num"><strong>125,000</strong><span>one hundred and twenty-five thousand</span></div>
+<div class="num"><strong>1,000,000</strong><span>one million</span></div>
+<div class="num"><strong>2,500,000</strong><span>two million five hundred thousand</span></div>
+<div class="num"><strong>100,000,000</strong><span>one hundred million</span></div>
+<div class="num"><strong>999,999,999</strong><span>nine hundred and ninety-nine million nine hundred and ninety-nine thousand nine hundred and ninety-nine</span></div>
+<div class="num"><strong>1,000,000,000</strong><span>one billion</span></div>
+</div>
+<div class="rules"><b>Запомни:</b> thousand — тысяча, million — миллион, billion — миллиард. В английском каждую группу из трёх цифр произносят отдельно.</div>
+</div>
 </section>
 
 <section id="practice" class="hidden">
 <div class="card">
 <h2>Тренажёр чисел</h2>
-<p class="muted">На экране появится число. Напиши его словами на английском. Сначала выбери диапазон.</p>
+<p class="muted">Тренируйся в двух направлениях: записывай число английскими словами или преобразуй английскую запись в цифры. Сначала выбери диапазон и направление.</p>
 <div class="controls">
 <label>Диапазон:
 <select id="range">
@@ -103,7 +118,14 @@ select{padding:9px 12px;border:1px solid var(--border);border-radius:9px;backgro
 <option value="1-20">1–20</option>
 <option value="10-100">10–100</option>
 <option value="100-1000">100–1 000</option>
-<option value="1-1000" selected>1–1 000</option>
+<option value="1000-10000">1 000–10 000</option>
+<option value="1000-1000000000">1 000–1 000 000 000</option>
+<option value="1-1000000000" selected>1–1 000 000 000</option>
+</select></label>
+<label>Направление:
+<select id="direction">
+<option value="number-to-words" selected>Число → английские слова</option>
+<option value="words-to-number">Английские слова → число</option>
 </select></label>
 <label>Количество:
 <select id="total"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
@@ -142,7 +164,50 @@ select{padding:9px 12px;border:1px solid var(--border);border-radius:9px;backgro
 <h3>4. Используй короткие повторения</h3>
 <p>Лучше заниматься по 5–10 минут каждый день, чем пытаться выучить все числа за один раз. Возвращайся к уже пройденным группам на следующий день, через 3 дня и через неделю.</p>
 <h3>5. Учись в обе стороны</h3>
-<p>Не только смотри на 47 и вспоминай forty-seven, но и читай forty-seven и быстро называй 47. В этом тренажёре пока основной режим — перевод цифр в английские слова.</p>
+<p>Не только смотри на 47 и вспоминай forty-seven, но и читай forty-seven и быстро называй 47. В тренажёре теперь доступны оба направления: число → английские слова и английские слова → число.</p>
+<h3>6. Тысячи: thousand — тысяча</h3>
+<p>Главное правило: сначала назови число тысяч, затем слово <b>thousand</b>. Не нужно учить каждое большое число отдельно — используй уже знакомые числа от 1 до 999.</p>
+<div class="grid">
+<div class="num"><strong>1,000</strong><span>one thousand</span></div>
+<div class="num"><strong>2,000</strong><span>two thousand</span></div>
+<div class="num"><strong>5,000</strong><span>five thousand</span></div>
+<div class="num"><strong>10,000</strong><span>ten thousand</span></div>
+<div class="num"><strong>20,000</strong><span>twenty thousand</span></div>
+<div class="num"><strong>30,000</strong><span>thirty thousand</span></div>
+<div class="num"><strong>100,000</strong><span>one hundred thousand</span></div>
+<div class="num"><strong>250,000</strong><span>two hundred and fifty thousand</span></div>
+</div>
+<p><b>Как строить числа между тысячами:</b> произнеси сначала тысячи, а затем оставшуюся часть так, как ты уже умеешь произносить числа до 999.</p>
+<div class="grid">
+<div class="num"><strong>1,200</strong><span>one thousand two hundred</span></div>
+<div class="num"><strong>1,250</strong><span>one thousand two hundred and fifty</span></div>
+<div class="num"><strong>2,025</strong><span>two thousand and twenty-five</span></div>
+<div class="num"><strong>12,345</strong><span>twelve thousand three hundred and forty-five</span></div>
+<div class="num"><strong>20,500</strong><span>twenty thousand five hundred</span></div>
+<div class="num"><strong>21,700</strong><span>twenty-one thousand seven hundred</span></div>
+<div class="num"><strong>125,600</strong><span>one hundred and twenty-five thousand six hundred</span></div>
+<div class="num"><strong>999,999</strong><span>nine hundred and ninety-nine thousand nine hundred and ninety-nine</span></div>
+</div>
+<div class="rules"><b>Запомни:</b> 20,000 — это twenty thousand: сначала twenty (20), затем thousand (тысяч). 21,000 — twenty-one thousand. 25,300 — twenty-five thousand three hundred. Дефис ставится внутри составного числа от 21 до 99 (twenty-one), но не между числом и словом thousand.</div>
+<h3>7. Миллионы и миллиарды</h3>
+<p>Тот же принцип работает дальше: назови количество миллионов, затем <b>million</b>; после этого — оставшуюся часть. Для миллиарда используется <b>billion</b>.</p>
+<div class="grid">
+<div class="num"><strong>1,000,000</strong><span>one million</span></div>
+<div class="num"><strong>2,000,000</strong><span>two million</span></div>
+<div class="num"><strong>20,000,000</strong><span>twenty million</span></div>
+<div class="num"><strong>1,200,000</strong><span>one million two hundred thousand</span></div>
+<div class="num"><strong>2,500,000</strong><span>two million five hundred thousand</span></div>
+<div class="num"><strong>1,000,000,000</strong><span>one billion</span></div>
+</div>
+<div class="rules"><b>Важное правило:</b> после конкретного числа слова thousand, million и billion не получают окончание -s: two thousand, five million, three billion. Форма thousands of / millions of используется в выражениях вроде thousands of people — тысячи людей.</div>
+<h3>8. Разделяй длинное число на группы по три цифры</h3>
+<p>Смотри на число справа налево: последняя группа — единицы, следующая — тысячи, следующая — миллионы, затем миллиарды. Читай группы слева направо.</p>
+<div class="num"><strong>123,456,789</strong><span>123 million · 456 thousand · 789</span></div>
+<p>Читаем по частям: <b>one hundred and twenty-three million</b> + <b>four hundred and fifty-six thousand</b> + <b>seven hundred and eighty-nine</b>.</p>
+<h3>9. Не путай написание чисел и произношение</h3>
+<p>Запятая в английской записи отделяет группы по три цифры: 20,000 = twenty thousand. При чтении запятую не произносим. Между десятками и единицами ставим дефис: twenty-five, eighty-two.</p>
+<h3>10. Тренируйся по ступеням</h3>
+<p>Сначала отработай 1,000–10,000, затем 10,000–100,000, после этого сотни тысяч, миллионы и миллиард. Не переходи дальше, пока можешь уверенно прочитать 8–10 случайных чисел из текущего диапазона.</p>
 </div>
 </section>
 </main>
@@ -158,13 +223,38 @@ document.getElementById("teensGrid").innerHTML=teens.map((w,i)=>tile(i+11,w)).jo
 document.getElementById("tensGrid").innerHTML=Object.entries(tens).map(([n,w])=>tile(n,w)).join("");
 document.getElementById("hundredsGrid").innerHTML=Array.from({length:10},(_,i)=>tile(i===9?"1,000":(i+1)*100,(i===9?"one thousand":ones[i+1]+" hundred"))).join("");
 function numberWords(n,british=true){
- if(n===1000)return "one thousand";
- if(n<10)return ones[n];
- if(n<20)return teens[n-11];
- if(n<100){let t=Math.floor(n/10),o=n%10;return tensWords[t]+(o?"-"+ones[o]:"");}
- let h=Math.floor(n/100),r=n%100;
- if(!r)return ones[h]+" hundred";
- return ones[h]+" hundred"+(british?" and ":" ")+numberWords(r,british);
+ if(n===0)return "zero";
+ if(n===1000000000)return "one billion";
+ function underThousand(value){
+  if(value<10)return ones[value];
+  if(value===10)return "ten";
+  if(value===10)return "ten";
+  if(value===10)return "ten";
+  if(value<20)return teens[value-11];
+  if(value<100){let t=Math.floor(value/10),o=value%10;return tensWords[t]+(o?"-"+ones[o]:"");}
+  let h=Math.floor(value/100),r=value%100;
+  if(!r)return ones[h]+" hundred";
+  return ones[h]+" hundred"+(british?" and ":" ")+underThousand(r);
+ }
+ const scales=[
+  {value:1000000000,name:"billion"},
+  {value:1000000,name:"million"},
+  {value:1000,name:"thousand"}
+ ];
+ let parts=[],remainder=n;
+ for(const scale of scales){
+  const group=Math.floor(remainder/scale.value);
+  if(group>0){
+   parts.push(underThousand(group)+" "+scale.name);
+   remainder%=scale.value;
+  }
+ }
+ if(remainder>0){
+  const last=underThousand(remainder);
+  if(british&&parts.length&&remainder<100)parts.push("and "+last);
+  else parts.push(last);
+ }
+ return parts.join(" ");
 }
 function norm(s){return s.toLowerCase().trim().replace(/[’']/g,"").replace(/[-–—,.;:!?]/g," ").replace(/\band\b/g," ").replace(/\s+/g," ");}
 let questions=[],index=0,score=0,checked=false,missed=[];
@@ -176,23 +266,32 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
 function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 $("startBtn").onclick=()=>{
  let [min,max]=$("range").value.split("-").map(Number),total=Number($("total").value);
- questions=Array.from({length:total},()=>{let n=randInt(min,max);return {n,answer:numberWords(n,true),us:numberWords(n,false)}});
+ const direction=$("direction").value;
+ questions=Array.from({length:total},()=>{let n=randInt(min,max);return {n,direction,answer:numberWords(n,true),us:numberWords(n,false)}});
  index=0;score=0;checked=false;missed=[];
  $("result").classList.add("hidden");$("quiz").classList.remove("hidden");showQuestion();
 };
 function showQuestion(){
  checked=false;$("counter").textContent=`Вопрос ${index+1} из ${questions.length} · Верно: ${score}`;
- $("bar").style.width=(index/questions.length*100)+"%";$("question").textContent=questions[index].n.toLocaleString("en-US");
- $("answer").value="";$("answer").disabled=false;$("feedback").textContent="";$("feedback").className="feedback";$("hint").textContent="";
+ const q=questions[index];
+ $("bar").style.width=(index/questions.length*100)+"%";
+ const reverse=q.direction==="words-to-number";
+ $("question").textContent=reverse?q.answer:q.n.toLocaleString("en-US");
+ $("answer").placeholder=reverse?"Напиши число цифрами (например, 12,345)":"Напиши число словами по-английски";
+ $("answer").inputMode=reverse?"numeric":"text";
+ $("answer").value="";$("answer").disabled=false;$("feedback").textContent="";$("feedback").className="feedback";$("hint").textContent=reverse?"Введи только цифры; пробелы и запятые можно использовать.":"";
  $("checkBtn").disabled=false;$("nextBtn").disabled=true;$("answer").focus();
 }
 function check(){
  if(checked)return;
- let q=questions[index],v=norm($("answer").value),a=norm(q.answer),us=norm(q.us);
- if(!v){$("feedback").textContent="Напиши ответ перед проверкой.";return;}
+ let q=questions[index],raw=$("answer").value.trim(),v=norm(raw),a=norm(q.answer),us=norm(q.us);
+ if(!raw){$("feedback").textContent="Напиши ответ перед проверкой.";return;}
+ const reverse=q.direction==="words-to-number";
+ const numeric=raw.replace(/[\s,._]/g,"");
+ const isCorrect=reverse?( /^\d+$/.test(numeric)&&Number(numeric)===q.n ):(v===a||v===us);
  checked=true;$("answer").disabled=true;$("checkBtn").disabled=true;$("nextBtn").disabled=false;
- if(v===a||v===us){score++;$("feedback").textContent="✓ Верно!";$("feedback").className="feedback good";}
- else{missed.push({n:q.n,answer:q.answer,user:$("answer").value});$("feedback").textContent="✗ Ошибка. Правильно: "+q.answer;$("feedback").className="feedback bad";}
+ if(isCorrect){score++;$("feedback").textContent="✓ Верно!";$("feedback").className="feedback good";}
+ else{missed.push({n:q.n,answer:reverse?q.n.toLocaleString("en-US"):q.answer,user:raw});$("feedback").textContent="✗ Ошибка. Правильно: "+(reverse?q.n.toLocaleString("en-US"):q.answer);$("feedback").className="feedback bad";}
  $("counter").textContent=`Вопрос ${index+1} из ${questions.length} · Верно: ${score}`;
 }
 function next(){
