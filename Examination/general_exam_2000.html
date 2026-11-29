@@ -71,9 +71,18 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
 .prep-fav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .exam-fav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
 .exam-fav-row .muted{margin:0}
-.random-exam-card{margin-top:20px;border-top:1px solid #e2e8f0;padding-top:18px}
+.random-exam-card{margin-top:18px;border:2px solid #bfdbfe;border-radius:10px;padding:16px 18px;background:#fff}
+.random-exam-card h2{font-size:1.2em;margin:0 0 12px;color:#2b6cb0}
+.random-exam-description{color:#718096;margin:0 0 14px}
 .random-exam-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
-.random-exam-count{font-size:.9em;color:#718096;margin:8px 0}
+.random-exam-controls label{font-weight:700}
+.random-exam-amount{width:auto;padding:9px 12px;font-size:.95em;border:1px solid #cbd5e0;border-radius:7px;background:#edf2f7}
+.random-exam-start{background:#38a169;color:#fff}
+.random-exam-repeat{display:flex;align-items:center;gap:12px;background:#f7fafc;border:1px solid #dbe5ef;border-radius:8px;padding:12px;margin:12px 0 8px}
+.random-exam-repeat input{width:18px;height:18px;flex:0 0 auto;accent-color:#3182ce}
+.random-exam-repeat strong{display:block}
+.random-exam-repeat small{display:block;color:#718096;line-height:1.45}
+.random-exam-count{font-size:.9em;color:#718096;margin:0}
 .reset-progress{padding:5px 9px;font-size:.78em;font-weight:500;background:#edf2f7;color:#4a5568;border:1px solid #cbd5e0;border-radius:5px}
 
 </style>
@@ -103,21 +112,21 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
   </div>
 
   <div class="random-exam-card">
-    <h2>Случайный экзамен из всех 2000 вопросов</h2>
-    <div class="note">Вопросы случайно выбираются из всех блоков, независимо от выбора блоков выше.</div>
-    <label for="randomExamAmount">Количество вопросов:</label>
+    <h2>Случайный экзамен из всех 2000 фраз</h2>
+    <p class="random-exam-description">Выбери количество вопросов. Фразы будут случайно выбраны из всего набора — независимо от выбора блоков выше.</p>
     <div class="random-exam-controls">
-      <select id="randomExamAmount" class="answer-input" style="width:auto;padding:9px 12px;font-size:.95em">
+      <label for="randomExamAmount">Количество вопросов:</label>
+      <select id="randomExamAmount" class="random-exam-amount">
         <option value="10">10 вопросов</option>
         <option value="30">30 вопросов</option>
         <option value="40">40 вопросов</option>
         <option value="50">50 вопросов</option>
       </select>
-      <button class="primary" type="button" onclick="startRandomExam()">Начать случайный экзамен</button>
+      <button class="primary random-exam-start" type="button" onclick="startRandomExam()">Начать случайный экзамен</button>
     </div>
-    <label class="group" style="display:inline-flex">
+    <label class="random-exam-repeat">
       <input type="checkbox" id="randomExamNoRepeat">
-      <span><strong>Не повторять вопросы при новом экзамене</strong></span>
+      <span><strong>Не повторять вопросы при новом экзамене</strong><small>Уже показанные вопросы будут исключаться из следующих случайных экзаменов на этом устройстве.</small></span>
     </label>
     <div class="random-exam-controls">
       <span class="random-exam-count" id="randomExamRemaining">Осталось новых вопросов: —</span>
