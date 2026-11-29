@@ -209,10 +209,18 @@ function getRandomUsed() {
   } catch (_) { return new Set(); }
 }
 function updateRandomExamCounter() {
+  const checkbox = document.getElementById("randomExamNoRepeat");
+  const counter = document.getElementById("randomExamRemaining");
+  if (!checkbox || !counter) return;
+
+  if (!checkbox.checked) {
+    counter.textContent = "Повтор вопросов разрешён.";
+    return;
+  }
+
   const used = getRandomUsed();
   const remaining = Math.max(0, allRandomQuestions.length - used.size);
-  const counter = document.getElementById("randomExamRemaining");
-  if (counter) counter.textContent = `Осталось новых вопросов: ${remaining} из ${allRandomQuestions.length}`;
+  counter.textContent = `Осталось новых вопросов: ${remaining} из ${allRandomQuestions.length}`;
 }
 function resetRandomExamProgress() {
   if (!confirm("Сбросить историю случайного экзамена? Все вопросы снова станут новыми.")) return;
@@ -250,6 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
     checkbox.checked = localStorage.getItem(RANDOM_NO_REPEAT_KEY) === "true";
     checkbox.addEventListener("change", () => {
       localStorage.setItem(RANDOM_NO_REPEAT_KEY, checkbox.checked ? "true" : "false");
+      updateRandomExamCounter();
     });
   }
   updateRandomExamCounter();
