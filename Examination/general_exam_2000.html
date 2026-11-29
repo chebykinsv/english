@@ -311,6 +311,19 @@ function startExam() {
 function showQuestion() {
   if (current >= questions.length) { finishExam(); return; }
   const q = questions[current];
+
+  // Считаем вопрос использованным сразу при показе в случайном экзамене.
+  // История обновляется только при включённой опции «Не повторять вопросы».
+  const noRepeatCheckbox = document.getElementById("randomExamNoRepeat");
+  if (randomExamMode && q.randomId && noRepeatCheckbox && noRepeatCheckbox.checked) {
+    const used = getRandomUsed();
+    if (!used.has(q.randomId)) {
+      used.add(q.randomId);
+      localStorage.setItem(RANDOM_USED_KEY, JSON.stringify([...used]));
+      updateRandomExamCounter();
+    }
+  }
+
   checked = false;
   currentWasExact = false;
   mistakeRecorded = false;
