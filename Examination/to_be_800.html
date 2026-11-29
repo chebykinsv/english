@@ -65,6 +65,8 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
 
 
 .fav-top{display:flex;justify-content:flex-end;margin:0 0 12px}
+.random-progress-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.reset-progress-btn{padding:4px 8px;font-size:.78em;font-weight:500;background:#edf2f7;color:#4a5568;border:1px solid #cbd5e0;border-radius:5px}
 .fav-link{display:inline-block;background:#fff;color:#2b6cb0;border:1px solid #bfdbfe;border-radius:7px;padding:9px 13px;text-decoration:none;font-weight:650}
 .fav-star{background:#fff7d6;color:#9a6700;border:1px solid #f4d06f;border-radius:7px;padding:6px 10px;font-size:1.05em;line-height:1;min-width:38px}
 .fav-star.saved{background:#fff0b3;color:#8a5700;border-color:#eab308}
@@ -114,7 +116,7 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
       <input id="noRepeatRandomExam" type="checkbox" style="width:18px;height:18px;accent-color:#3182ce">
       <span><strong>Не повторять вопросы при новом экзамене</strong><small>Уже показанные вопросы будут исключаться из следующих случайных экзаменов на этом устройстве.</small></span>
     </label>
-    <p id="randomExamRemaining" class="muted" style="margin:8px 0 0"></p>
+    <div class="random-progress-row"><p id="randomExamRemaining" class="muted" style="margin:0"></p><button class="reset-progress-btn" type="button" onclick="resetRandomExamProgress()" title="Сбросить историю показанных вопросов">Сбросить счётчик</button></div>
   </div>
 </section>
 
@@ -188,6 +190,12 @@ function getUsedRandomQuestionIds() {
 function saveUsedRandomQuestionIds(ids) {
   try { localStorage.setItem(RANDOM_USED_KEY, JSON.stringify([...ids])); } catch (_) {}
 }
+function resetRandomExamProgress() {
+  if (!confirm("Сбросить историю случайного экзамена? Все 800 вопросов снова станут доступными.")) return;
+  try { localStorage.removeItem(RANDOM_USED_KEY); } catch (_) {}
+  updateRandomExamRemaining();
+}
+
 function updateRandomExamRemaining() {
   const checkbox = document.getElementById("noRepeatRandomExam");
   const status = document.getElementById("randomExamRemaining");
