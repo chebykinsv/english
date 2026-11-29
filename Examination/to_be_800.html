@@ -95,7 +95,21 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
   </div>
   <p id="selectedCount" class="muted"></p>
   <div class="actions">
-    <button class="primary" type="button" onclick="startExam()">Начать экзамен</button>
+    <button class="primary" type="button" onclick="startExam()">Начать экзамен по выбранным блокам</button>
+  </div>
+  <div class="card" style="margin:18px 0 0;border:2px solid #bfdbfe;box-shadow:none">
+    <h2>Случайный экзамен из всех 800 фраз</h2>
+    <p class="muted">Выбери количество вопросов. Фразы будут случайно выбраны из всего набора — независимо от выбора блоков выше.</p>
+    <div class="actions" style="align-items:center;margin-top:10px">
+      <label for="randomExamQuestionCount"><strong>Количество вопросов:</strong></label>
+      <select id="randomExamQuestionCount" style="padding:10px;border:1px solid #cbd5e0;border-radius:7px;font-size:1em">
+        <option value="10" selected>10 вопросов</option>
+        <option value="30">30 вопросов</option>
+        <option value="40">40 вопросов</option>
+        <option value="50">50 вопросов</option>
+      </select>
+      <button class="success" type="button" onclick="startRandomExam()">Начать случайный экзамен</button>
+    </div>
   </div>
 </section>
 
@@ -194,7 +208,7 @@ function selectAll(value) {
 function startExam() {
   const selected = selectedGroups();
   if (!selected.length) { alert("Выбери хотя бы один блок фраз."); return; }
-  // Перемешиваем фразы отдельно внутри каждого выбранного блока.
+  // Обычный экзамен по выбранным блокам — исходная логика сохранена.
   questions = selected.flatMap(i => {
     const shuffled = phraseGroups[i].phrases.map(p => ({...p, group: phraseGroups[i].label}));
     for (let n = shuffled.length - 1; n > 0; n--) {
@@ -203,6 +217,24 @@ function startExam() {
     }
     return shuffled;
   });
+  launchExam();
+}
+
+function startRandomExam() {
+  const requestedCount = Number(document.getElementById("randomExamQuestionCount").value);
+  const pool = phraseGroups.flatMap(group =>
+    group.phrases.map(p => ({...p, group: group.label}))
+  );
+  // Перемешиваем все 800 фраз и берём нужное количество без повторов в рамках экзамена.
+  for (let n = pool.length - 1; n > 0; n--) {
+    const j = Math.floor(Math.random() * (n + 1));
+    [pool[n], pool[j]] = [pool[j], pool[n]];
+  }
+  questions = pool.slice(0, Math.min(requestedCount, pool.length));
+  launchExam();
+}
+
+function launchExam() {
   current = 0; correct = 0; mistakes = []; checked = false;
   document.getElementById("setup").classList.add("hidden");
   document.getElementById("results").classList.add("hidden");
