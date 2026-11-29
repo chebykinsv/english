@@ -110,6 +110,11 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
       </select>
       <button class="success" type="button" onclick="startRandomExam()">Начать случайный экзамен</button>
     </div>
+    <label class="group" style="margin-top:12px;max-width:100%">
+      <input id="noRepeatRandomExam" type="checkbox" style="width:18px;height:18px;accent-color:#3182ce">
+      <span><strong>Не повторять вопросы при новом экзамене</strong><small>Уже показанные вопросы будут исключаться из следующих случайных экзаменов на этом устройстве.</small></span>
+    </label>
+    <p id="randomExamRemaining" class="muted" style="margin:8px 0 0"></p>
   </div>
 </section>
 
@@ -170,6 +175,29 @@ let mistakes = [];
 let mistakeRecorded = false;
 let checked = false;
 let currentWasExact = false;
+let randomExamMode = false;
+const RANDOM_USED_KEY = "toBe800RandomExamUsed_v1";
+const RANDOM_NO_REPEAT_KEY = "toBe800RandomExamNoRepeat_v1";
+
+function getUsedRandomQuestionIds() {
+  try {
+    const value = JSON.parse(localStorage.getItem(RANDOM_USED_KEY) || "[]");
+    return new Set(Array.isArray(value) ? value : []);
+  } catch (_) { return new Set(); }
+}
+function saveUsedRandomQuestionIds(ids) {
+  try { localStorage.setItem(RANDOM_USED_KEY, JSON.stringify([...ids])); } catch (_) {}
+}
+function updateRandomExamRemaining() {
+  const checkbox = document.getElementById("noRepeatRandomExam");
+  const status = document.getElementById("randomExamRemaining");
+  if (!checkbox || !status) return;
+  const used = getUsedRandomQuestionIds().size;
+  status.textContent = checkbox.checked
+    ? `Осталось новых вопросов: ${Math.max(0, 800 - used)} из 800`
+    : "Повтор вопросов разрешён.";
+}
+
 
 function normalize(value) {
   return value.toLowerCase()
@@ -206,6 +234,7 @@ function selectAll(value) {
   updateSelectedCount();
 }
 function startExam() {
+  randomExamMode = false;
   const selected = selectedGroups();
   if (!selected.length) { alert("Выбери хотя бы один блок фраз."); return; }
   // Обычный экзамен по выбранным блокам — исходная логика сохранена.
@@ -222,15 +251,26 @@ function startExam() {
 
 function startRandomExam() {
   const requestedCount = Number(document.getElementById("randomExamQuestionCount").value);
-  const pool = phraseGroups.flatMap(group =>
-    group.phrases.map(p => ({...p, group: group.label}))
+  const noRepeat = document.getElementById("noRepeatRandomExam").checked;
+  const used = getUsedRandomQuestionIds();
+  const pool = phraseGroups.flatMap((group, groupIndex) =>
+    group.phrases.map((p, phraseIndex) => ({...p, group: group.label, randomQuestionId: `${groupIndex}_${phraseIndex}`}))
   );
-  // Перемешиваем все 800 фраз и берём нужное количество без повторов в рамках экзамена.
-  for (let n = pool.length - 1; n > 0; n--) {
-    const j = Math.floor(Math.random() * (n + 1));
-    [pool[n], pool[j]] = [pool[j], pool[n]];
+  const available = noRepeat ? pool.filter(q => !used.has(q.randomQuestionId)) : pool;
+  if (!available.length) {
+    alert("Все 800 вопросов уже встречались. Сними галочку, чтобы начать заново без учёта истории, или очисти историю экзаменов в настройках браузера.");
+    return;
   }
-  questions = pool.slice(0, Math.min(requestedCount, pool.length));
+  // Случайная выборка из всех ещё не встречавшихся вопросов.
+  for (let n = available.length - 1; n > 0; n--) {
+    const j = Math.floor(Math.random() * (n + 1));
+    [available[n], available[j]] = [available[j], available[n]];
+  }
+  questions = available.slice(0, Math.min(requestedCount, available.length));
+  randomExamMode = true;
+  if (noRepeat && questions.length < requestedCount) {
+    alert(`Осталось только ${questions.length} новых вопросов. Будут показаны все оставшиеся.`);
+  }
   launchExam();
 }
 
@@ -244,6 +284,12 @@ function launchExam() {
 function showQuestion() {
   if (current >= questions.length) { finishExam(); return; }
   const q = questions[current];
+  if (randomExamMode && document.getElementById("noRepeatRandomExam").checked && q.randomQuestionId) {
+    const used = getUsedRandomQuestionIds();
+    used.add(q.randomQuestionId);
+    saveUsedRandomQuestionIds(used);
+    updateRandomExamRemaining();
+  }
   checked = false;
   currentWasExact = false;
   mistakeRecorded = false;
@@ -613,6 +659,13 @@ document.getElementById("examFavoriteBtn").addEventListener("click", event => {
 });
 
 renderGroups();
+const noRepeatCheckbox = document.getElementById("noRepeatRandomExam");
+try { noRepeatCheckbox.checked = localStorage.getItem(RANDOM_NO_REPEAT_KEY) === "true"; } catch (_) {}
+noRepeatCheckbox.addEventListener("change", () => {
+  try { localStorage.setItem(RANDOM_NO_REPEAT_KEY, String(noRepeatCheckbox.checked)); } catch (_) {}
+  updateRandomExamRemaining();
+});
+updateRandomExamRemaining();
 loadServerFavorites();
 
 </script>
