@@ -157,11 +157,11 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   const data=await api('/api/notes');
   notes=Array.isArray(data.notes)?data.notes:[];
  }
- async function save(){
+ async function save(options={}){
   try{
    const token=await getCsrf();
    await api('/api/notes',{method:'PUT',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({notes})});
-   renderAll();
+   renderAll(options);
   }catch(error){alert('Не удалось сохранить заметки на сервере: '+error.message)}
  }
  function counts(){$('totalCount').textContent=notes.length;$('learnedCount').textContent=notes.filter(n=>n.learned).length;$('mistakeCount').textContent=notes.filter(n=>n.mistakes>0).length}
@@ -191,19 +191,66 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  $('cancelEdit').addEventListener('click',()=>{editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить заметку';$('saveNote').textContent='Добавить заметку';$('cancelEdit').classList.add('hidden')});
  $('searchInput').addEventListener('input',renderNotes);
  document.querySelectorAll('[data-direction]').forEach(b=>b.addEventListener('click',()=>{direction=b.dataset.direction;document.querySelectorAll('[data-direction]').forEach(x=>x.classList.toggle('active',x===b));renderNotes()}));
- function renderAll(){counts();renderNotes();renderMistakes();if(document.querySelector('#panel-study').classList.contains('active'))startStudy()}
+ function renderAll(options={}){counts();renderNotes();renderMistakes();if(!options.preserveStudy&&document.querySelector('#panel-study').classList.contains('active'))startStudy()}
  function getPrompt(n,dir){return dir==='ru-eng'?n.ru:n.eng}
  function getAnswer(n,dir){return dir==='ru-eng'?n.eng:n.ru}
  function startStudy(){
   studyQueue=notes.filter(n=>!$('studyUnknown').checked||!n.learned);studyIndex=0;showStudy();
  }
+ function markStudy(learned){
+  const previousQueue=studyQueue.slice();
+  const current=previousQueue[studyIndex];
+  if(!current)return;
+
+  // Сначала запоминаем порядок карточек после текущей.
+  const nextCandidates=previousQueue.slice(studyIndex+1).concat(previousQueue.slice(0,studyIndex));
+  const promptKey=n=>String(getPrompt(n,studyDirection)).trim().toLocaleLowerCase('ru');
+  const answerKey=n=>String(getAnswer(n,studyDirection)).trim().toLocaleLowerCase('ru');
+  const currentKey=promptKey(current)+'\\u0000'+answerKey(current);
+
+  current.learned=learned;
+
+  // Пересобираем очередь с учётом фильтра «Только невыученные».
+  studyQueue=notes.filter(n=>!$('studyUnknown').checked||!n.learned);
+
+  // Ищем следующую карточку с ДРУГОЙ фразой, а не просто другую запись:
+  // в заметках могут быть дубликаты одной и той же фразы.
+  let next=nextCandidates.find(candidate=>
+    studyQueue.some(item=>item.id===candidate.id) &&
+    (promptKey(candidate)+'\\u0000'+answerKey(candidate))!==currentKey
+  );
+
+  // Если после текущей в старой очереди вариантов нет, проверяем всю новую очередь.
+  if(!next){
+    next=studyQueue.find(item=>
+      item.id!==current.id &&
+      (promptKey(item)+'\\u0000'+answerKey(item))!==currentKey
+    );
+  }
+
+  // Если других фраз нет, остаёмся на текущей (если она ещё в очереди)
+  // и явно сообщаем об этом пользователю.
+  if(!next && studyQueue.some(item=>item.id===current.id)) next=current;
+  if(!next && studyQueue.length) next=studyQueue[0];
+
+  studyIndex=next?studyQueue.findIndex(item=>item.id===next.id):0;
+  showStudy();
+
+  if(studyQueue.length && next &&
+     (promptKey(next)+'\\u0000'+answerKey(next))===currentKey){
+    const notice=$('studyNotice');
+    if(notice) notice.textContent='Других уникальных фраз в выбранном режиме нет. Добавь ещё карточки или отключи фильтр.';
+  }
+
+  save({preserveStudy:true});
+ }
  function showStudy(){
   const area=$('studyArea');if(!studyQueue.length){area.className='empty';area.innerHTML=notes.length?'Нет карточек для выбранного режима.':'Добавь заметки, чтобы начать изучение.';return}
   if(studyIndex>=studyQueue.length)studyIndex=0;const n=studyQueue[studyIndex];
-  area.className='';area.innerHTML=`<div class="muted small" style="text-align:center">Карточка ${studyIndex+1} из ${studyQueue.length}</div><div class="exam-question"><div class="prompt">${esc(getPrompt(n,studyDirection))}</div><div id="studyAnswer" class="translation hidden" style="font-size:19px;text-align:center">${esc(getAnswer(n,studyDirection))}</div><button class="btn ghost" id="showStudyAnswer">Показать перевод</button></div><div class="actions" style="justify-content:center"><button class="btn secondary" id="studyUnknownBtn">Не знаю</button><button class="btn" id="studyKnownBtn">Знаю</button><button class="btn secondary" id="studyNextBtn">Пропустить</button></div>`;
+  area.className='';area.innerHTML=`<div class="muted small" style="text-align:center">Карточка ${studyIndex+1} из ${studyQueue.length}</div><div class="exam-question"><div class="prompt">${esc(getPrompt(n,studyDirection))}</div><div id="studyAnswer" class="translation hidden" style="font-size:19px;text-align:center">${esc(getAnswer(n,studyDirection))}</div><button class="btn ghost" id="showStudyAnswer">Показать перевод</button></div><div class="actions" style="justify-content:center"><button class="btn secondary" id="studyUnknownBtn">Не знаю</button><button class="btn" id="studyKnownBtn">Знаю</button><button class="btn secondary" id="studyNextBtn">Пропустить</button></div><div id="studyNotice" class="muted small" style="text-align:center;margin-top:10px;min-height:20px"></div>`;
   $('showStudyAnswer').onclick=()=>{const a=$('studyAnswer');const hidden=a.classList.toggle('hidden');$('showStudyAnswer').textContent=hidden?'Показать перевод':'Скрыть перевод'};
-  $('studyUnknownBtn').onclick=()=>{n.learned=false;save();studyIndex=(studyIndex+1)%studyQueue.length;showStudy()};
-  $('studyKnownBtn').onclick=()=>{n.learned=true;save();studyIndex=(studyIndex+1)%studyQueue.length;showStudy()};
+  $('studyUnknownBtn').onclick=()=>markStudy(false);
+  $('studyKnownBtn').onclick=()=>markStudy(true);
   $('studyNextBtn').onclick=()=>{studyIndex=(studyIndex+1)%studyQueue.length;showStudy()};
  }
  document.querySelectorAll('[data-study-direction]').forEach(b=>b.addEventListener('click',()=>{studyDirection=b.dataset.studyDirection;document.querySelectorAll('[data-study-direction]').forEach(x=>x.classList.toggle('active',x===b));startStudy()}));
