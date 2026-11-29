@@ -71,6 +71,10 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
 .prep-fav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .exam-fav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
 .exam-fav-row .muted{margin:0}
+.random-exam-card{margin-top:20px;border-top:1px solid #e2e8f0;padding-top:18px}
+.random-exam-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.random-exam-count{font-size:.9em;color:#718096;margin:8px 0}
+.reset-progress{padding:5px 9px;font-size:.78em;font-weight:500;background:#edf2f7;color:#4a5568;border:1px solid #cbd5e0;border-radius:5px}
 
 </style>
 </head>
@@ -95,7 +99,30 @@ button,.btn{border:0;border-radius:7px;padding:11px 17px;font-size:.96em;font-we
   </div>
   <p id="selectedCount" class="muted"></p>
   <div class="actions">
-    <button class="primary" type="button" onclick="startExam()">Начать экзамен</button>
+    <button class="primary" type="button" onclick="startExam()">Начать обычный экзамен</button>
+  </div>
+
+  <div class="random-exam-card">
+    <h2>Случайный экзамен из всех 2000 вопросов</h2>
+    <div class="note">Вопросы случайно выбираются из всех блоков, независимо от выбора блоков выше.</div>
+    <label for="randomExamAmount">Количество вопросов:</label>
+    <div class="random-exam-controls">
+      <select id="randomExamAmount" class="answer-input" style="width:auto;padding:9px 12px;font-size:.95em">
+        <option value="10">10 вопросов</option>
+        <option value="30">30 вопросов</option>
+        <option value="40">40 вопросов</option>
+        <option value="50">50 вопросов</option>
+      </select>
+      <button class="primary" type="button" onclick="startRandomExam()">Начать случайный экзамен</button>
+    </div>
+    <label class="group" style="display:inline-flex">
+      <input type="checkbox" id="randomExamNoRepeat">
+      <span><strong>Не повторять вопросы при новом экзамене</strong></span>
+    </label>
+    <div class="random-exam-controls">
+      <span class="random-exam-count" id="randomExamRemaining">Осталось новых вопросов: —</span>
+      <button class="reset-progress" type="button" onclick="resetRandomExamProgress()">Сбросить счётчик</button>
+    </div>
   </div>
 </section>
 
@@ -156,6 +183,69 @@ let mistakes = [];
 let mistakeRecorded = false;
 let checked = false;
 let currentWasExact = false;
+let randomExamMode = false;
+const RANDOM_USED_KEY = "generalExam2000RandomUsed_v1";
+const RANDOM_NO_REPEAT_KEY = "generalExam2000RandomNoRepeat_v1";
+const allRandomQuestions = phraseGroups.flatMap((group, groupIndex) =>
+  group.phrases.map((phrase, phraseIndex) => ({
+    ...phrase,
+    group: group.label,
+    randomId: `${groupIndex}-${phraseIndex}`
+  }))
+);
+function getRandomUsed() {
+  try {
+    const value = JSON.parse(localStorage.getItem(RANDOM_USED_KEY) || "[]");
+    return new Set(Array.isArray(value) ? value : []);
+  } catch (_) { return new Set(); }
+}
+function updateRandomExamCounter() {
+  const used = getRandomUsed();
+  const remaining = Math.max(0, allRandomQuestions.length - used.size);
+  const counter = document.getElementById("randomExamRemaining");
+  if (counter) counter.textContent = `Осталось новых вопросов: ${remaining} из ${allRandomQuestions.length}`;
+}
+function resetRandomExamProgress() {
+  if (!confirm("Сбросить историю случайного экзамена? Все вопросы снова станут новыми.")) return;
+  localStorage.removeItem(RANDOM_USED_KEY);
+  updateRandomExamCounter();
+}
+function startRandomExam() {
+  const amount = Number(document.getElementById("randomExamAmount").value);
+  const noRepeat = document.getElementById("randomExamNoRepeat").checked;
+  let pool = allRandomQuestions;
+  if (noRepeat) {
+    const used = getRandomUsed();
+    pool = allRandomQuestions.filter(q => !used.has(q.randomId));
+    if (!pool.length) {
+      alert("Все вопросы уже пройдены. Сбрось счётчик, чтобы начать новый круг.");
+      return;
+    }
+  }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  questions = pool.slice(0, Math.min(amount, pool.length)).map(q => ({...q}));
+  randomExamMode = true;
+  current = 0; correct = 0; mistakes = []; checked = false;
+  document.getElementById("setup").classList.add("hidden");
+  document.getElementById("results").classList.add("hidden");
+  document.getElementById("exam").classList.remove("hidden");
+  updateRandomExamCounter();
+  showQuestion();
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const checkbox = document.getElementById("randomExamNoRepeat");
+  if (checkbox) {
+    checkbox.checked = localStorage.getItem(RANDOM_NO_REPEAT_KEY) === "true";
+    checkbox.addEventListener("change", () => {
+      localStorage.setItem(RANDOM_NO_REPEAT_KEY, checkbox.checked ? "true" : "false");
+    });
+  }
+  updateRandomExamCounter();
+});
+
 
 function normalize(value) {
   return value.toLowerCase()
