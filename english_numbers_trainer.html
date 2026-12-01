@@ -131,6 +131,14 @@ select{padding:9px 12px;border:1px solid var(--border);border-radius:9px;backgro
 <select id="total"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label>
 <button class="primary" id="startBtn">Начать тренировку</button>
 </div>
+<label class="group" style="display:flex;align-items:center;gap:10px;margin-top:12px">
+<input id="noRepeatNumbers" type="checkbox" style="width:18px;height:18px;accent-color:#2864c5">
+<span><strong>Не повторять числа при новой тренировке</strong><small>Уже показанные числа будут исключаться из следующих тренировок на этом устройстве.</small></span>
+</label>
+<div class="small muted" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
+<span id="numbersRemaining"></span>
+<button class="secondary" type="button" id="resetNumbersProgress" style="padding:4px 8px;font-size:13px">Сбросить счётчик</button>
+</div>
 <div id="quiz" class="hidden">
 <div class="small muted" id="counter"></div>
 <div class="progress"><div class="bar" id="bar"></div></div>
@@ -264,16 +272,74 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
  ["learn","practice","rules"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));
 }));
 function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+const NUMBERS_USED_KEY="englishNumbersTrainerUsed_v1";
+function getUsedNumbers(){
+ try{
+  const value=JSON.parse(localStorage.getItem(NUMBERS_USED_KEY)||"[]");
+  return new Set(Array.isArray(value)?value.map(Number).filter(Number.isSafeInteger):[]);
+ }catch(_){return new Set();}
+}
+function saveUsedNumbers(ids){
+ try{localStorage.setItem(NUMBERS_USED_KEY,JSON.stringify([...ids]));}catch(_){}
+}
+function updateNumbersRemaining(){
+ const status=$("numbersRemaining");
+ if(!status)return;
+ const [min,max]=$("range").value.split("-").map(Number);
+ const used=getUsedNumbers();
+ let usedInRange=0;
+ for(const n of used){if(n>=min&&n<=max)usedInRange++;}
+ status.textContent=$("noRepeatNumbers").checked
+  ? `Осталось новых чисел в диапазоне: ${Math.max(0,max-min+1-usedInRange).toLocaleString("ru-RU")} из ${(max-min+1).toLocaleString("ru-RU")}`
+  : "Повтор в новых тренировках разрешён; внутри одной тренировки числа не повторяются.";
+}
+function resetNumbersProgress(){
+ if(!confirm("Сбросить историю показанных чисел? Все числа снова станут доступными."))return;
+ try{localStorage.removeItem(NUMBERS_USED_KEY);}catch(_){}
+ updateNumbersRemaining();
+}
+function makeUniqueNumbers(min,max,total,excludeUsed){
+ const used=excludeUsed?getUsedNumbers():new Set();
+ const chosen=new Set();
+ const availableCount=(max-min+1)-[...used].filter(n=>n>=min&&n<=max).length;
+ const target=Math.min(total,availableCount);
+ let attempts=0;
+ while(chosen.size<target && attempts<target*30+100){
+  const value=randInt(min,max);
+  if(!used.has(value)&&!chosen.has(value))chosen.add(value);
+  attempts++;
+ }
+ // Guaranteed fallback when random rejection becomes inefficient.
+ if(chosen.size<target){
+  let start=randInt(min,max);
+  for(let offset=0;offset<=max-min&&chosen.size<target;offset++){
+   const value=min+((start-min+offset)%(max-min+1));
+   if(!used.has(value)&&!chosen.has(value))chosen.add(value);
+  }
+ }
+ return [...chosen];
+}
 $("startBtn").onclick=()=>{
  let [min,max]=$("range").value.split("-").map(Number),total=Number($("total").value);
  const direction=$("direction").value;
- questions=Array.from({length:total},()=>{let n=randInt(min,max);return {n,direction,answer:numberWords(n,true),us:numberWords(n,false)}});
+ const noRepeat=$("noRepeatNumbers").checked;
+ const numbers=makeUniqueNumbers(min,max,total,noRepeat);
+ if(!numbers.length){
+  alert("В выбранном диапазоне больше нет новых чисел. Сбрось счётчик или разреши повторы.");
+  return;
+ }
+ questions=numbers.map(n=>({n,direction,answer:numberWords(n,true),us:numberWords(n,false)}));
+ if(numbers.length<total)alert(`Доступно только ${numbers.length} новых чисел. Будут показаны все оставшиеся.`);
  index=0;score=0;checked=false;missed=[];
  $("result").classList.add("hidden");$("quiz").classList.remove("hidden");showQuestion();
 };
 function showQuestion(){
- checked=false;$("counter").textContent=`Вопрос ${index+1} из ${questions.length} · Верно: ${score}`;
+ checked=false;
  const q=questions[index];
+ if($("noRepeatNumbers").checked){
+  const used=getUsedNumbers();used.add(q.n);saveUsedNumbers(used);updateNumbersRemaining();
+ }
+ $("counter").textContent=`Вопрос ${index+1} из ${questions.length} · Верно: ${score} · Ошибки: ${missed.length}`;
  $("bar").style.width=(index/questions.length*100)+"%";
  const reverse=q.direction==="words-to-number";
  $("question").textContent=reverse?q.answer:q.n.toLocaleString("en-US");
@@ -292,7 +358,7 @@ function check(){
  checked=true;$("answer").disabled=true;$("checkBtn").disabled=true;$("nextBtn").disabled=false;
  if(isCorrect){score++;$("feedback").textContent="✓ Верно!";$("feedback").className="feedback good";}
  else{missed.push({n:q.n,answer:reverse?q.n.toLocaleString("en-US"):q.answer,user:raw});$("feedback").textContent="✗ Ошибка. Правильно: "+(reverse?q.n.toLocaleString("en-US"):q.answer);$("feedback").className="feedback bad";}
- $("counter").textContent=`Вопрос ${index+1} из ${questions.length} · Верно: ${score}`;
+ $("counter").textContent=`Вопрос ${index+1} из ${questions.length} · Верно: ${score} · Ошибки: ${missed.length}`;
 }
 function next(){
  if(!checked)return;
@@ -309,6 +375,10 @@ function finish(){
 }
 $("checkBtn").onclick=check;$("nextBtn").onclick=next;
 $("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){if(!checked)check();else next();}});
+$("range").addEventListener("change",updateNumbersRemaining);
+$("noRepeatNumbers").addEventListener("change",updateNumbersRemaining);
+$("resetNumbersProgress").addEventListener("click",resetNumbersProgress);
+updateNumbersRemaining();
 </script>
 </body>
 </html>
