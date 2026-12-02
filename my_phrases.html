@@ -45,6 +45,14 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  .bulkbar .btn{padding:9px 11px}
 }
 
+
+.sheets-card{padding:16px 18px}.sheets-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sheets-head h2{margin:0 0 2px}.sheets-actions{display:flex;gap:7px;flex-wrap:wrap}.sheets-actions .btn{padding:8px 11px;font-size:13px}
+.sheet-tabs{display:flex;gap:7px;overflow-x:auto;padding:13px 1px 2px;scrollbar-width:thin}
+.sheet-tab{white-space:nowrap;border:1px solid #dfe5ef;background:#f7f9fc;color:#526078;border-radius:999px;padding:8px 14px;font-weight:650}
+.sheet-tab.active{background:#eaf0ff;border-color:#b9caff;color:#244fc4}.sheet-tab span{opacity:.7;font-size:12px;margin-left:5px}
+@media(max-width:650px){.sheets-head{align-items:flex-start}.sheets-actions{width:100%}.sheets-actions .btn{flex:1}.sheet-tabs{margin-right:-5px}}
+
 </style>
 </head>
 <body>
@@ -70,6 +78,18 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   </nav>
 
   <section class="panel active" id="panel-notes">
+    <div class="card sheets-card">
+      <div class="sheets-head">
+        <div><h2>Мои листы</h2><div class="muted small">Разделяй фразы по темам</div></div>
+        <div class="sheets-actions">
+          <button class="btn secondary" id="createSheet" type="button">＋ Новый лист</button>
+          <button class="btn secondary" id="renameSheet" type="button">Переименовать</button>
+          <button class="btn danger" id="deleteSheet" type="button">Удалить</button>
+        </div>
+      </div>
+      <div class="sheet-tabs" id="sheetTabs"></div>
+    </div>
+
     <div class="card add-box collapsed" id="addBox">
       <button class="btn secondary add-toggle" id="toggleAddForm" type="button"><span id="formToggleText">＋ Добавить фразу</span><span id="formToggleIcon">⌄</span></button>
       <div class="add-content" id="addContent">
@@ -77,6 +97,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
         <div class="grid">
           <div class="field"><label for="engInput">English</label><input id="engInput" placeholder="Например: I am looking for a job." autocomplete="off" lang="en" spellcheck="true"></div>
           <div class="field"><label for="ruInput">Русский перевод</label><input id="ruInput" placeholder="Например: Я ищу работу." autocomplete="off"></div>
+          <div class="field"><label for="phraseSheet">Лист</label><select id="phraseSheet"></select></div>
         </div>
         <div class="actions">
           <button class="btn" id="saveNote">Добавить фразу</button>
@@ -97,8 +118,10 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
           <option value="learned">Отметить как выученные</option>
           <option value="unlearned">Снять отметку «Выучено»</option>
           <option value="edit">Изменить одну фразу</option>
+          <option value="move">Переместить в лист</option>
           <option value="delete">Удалить выбранные</option>
         </select>
+        <select id="bulkTargetSheet" class="hidden" aria-label="Куда переместить фразы"></select>
         <button class="btn" id="applyBulk" type="button">Применить</button>
         <button class="btn secondary" id="clearSelection" type="button">Снять выбор</button>
       </div>
@@ -181,7 +204,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   </main>`;
   return;
  }
- let notes=[], editingId=null, direction='ru-eng', studyDirection='ru-eng', studyQueue=[], studyIndex=0;
+ let notes=[], phraseLists=[{id:'general',name:'Общий'}], activeListId='general', editingId=null, direction='ru-eng', studyDirection='ru-eng', studyQueue=[], studyIndex=0;
  let examQueue=[], examIndex=0, examCorrect=0, examMistakes=[], currentExamMode='normal', lastWrongIds=[];
  const $=id=>document.getElementById(id);
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -199,21 +222,59 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  async function load(){
   const data=await api('/api/my-phrases');
   notes=Array.isArray(data.phrases)?data.phrases:[];
+  phraseLists=Array.isArray(data.lists)&&data.lists.length?data.lists:[{id:'general',name:'Общий'}];
+  if(!phraseLists.some(x=>x.id===activeListId))activeListId='general';
+  renderSheets();
  }
  async function save(options={}){
   try{
    const token=await getCsrf();
    await api('/api/my-phrases',{method:'PUT',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({phrases: notes})});
-   renderAll(options);
+   renderSheets();renderAll(options);
   }catch(error){alert('Не удалось сохранить фразы на сервере: '+error.message)}
  }
- function counts(){$('totalCount').textContent=notes.length;$('learnedCount').textContent=notes.filter(n=>n.learned).length;$('mistakeCount').textContent=notes.filter(n=>n.mistakes>0).length}
+ function activeNotes(){return notes.filter(n=>(n.listId||'general')===activeListId)}
+ function renderSheets(){
+  $('sheetTabs').innerHTML=phraseLists.map(l=>{
+   const count=notes.filter(n=>(n.listId||'general')===l.id).length;
+   return `<button type="button" class="sheet-tab ${l.id===activeListId?'active':''}" data-sheet="${esc(l.id)}">${esc(l.name)} <span>${count}</span></button>`;
+  }).join('');
+  $('phraseSheet').innerHTML=phraseLists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  $('phraseSheet').value=activeListId;
+  const moveTargets=phraseLists.filter(l=>l.id!==activeListId);
+  $('bulkTargetSheet').innerHTML='<option value="">Выбери существующий лист…</option>'+moveTargets.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  $('bulkTargetSheet').disabled=moveTargets.length===0;
+  $('renameSheet').disabled=activeListId==='general';$('deleteSheet').disabled=activeListId==='general';
+ }
+ async function createSheet(){
+  const name=prompt('Название нового листа:');if(name===null)return;
+  if(!name.trim())return alert('Название не должно быть пустым.');
+  try{const token=await getCsrf();const d=await api('/api/my-phrase-lists',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({name:name.trim()})});phraseLists.push(d.list);activeListId=d.list.id;renderSheets();renderAll()}
+  catch(e){alert('Не удалось создать лист: '+e.message)}
+ }
+ async function renameSheet(){
+  const l=phraseLists.find(x=>x.id===activeListId);if(!l||l.id==='general')return;
+  const name=prompt('Новое название листа:',l.name);if(name===null)return;
+  if(!name.trim())return alert('Название не должно быть пустым.');
+  try{const token=await getCsrf();const d=await api('/api/my-phrase-lists/'+encodeURIComponent(l.id),{method:'PUT',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({name:name.trim()})});l.name=d.list.name;renderSheets()}
+  catch(e){alert('Не удалось переименовать лист: '+e.message)}
+ }
+ async function deleteSheet(){
+  const l=phraseLists.find(x=>x.id===activeListId);if(!l||l.id==='general')return;
+  const count=notes.filter(n=>(n.listId||'general')===l.id).length;
+  if(!confirm(`Удалить лист «${l.name}»? Фразы (${count}) будут перенесены в «Общий».`))return;
+  try{const token=await getCsrf();await api('/api/my-phrase-lists/'+encodeURIComponent(l.id),{method:'DELETE',headers:{'X-CSRF-Token':token}});notes.forEach(n=>{if((n.listId||'general')===l.id)n.listId='general'});phraseLists=phraseLists.filter(x=>x.id!==l.id);activeListId='general';await save()}
+  catch(e){alert('Не удалось удалить лист: '+e.message)}
+ }
+ $('createSheet').addEventListener('click',createSheet);$('renameSheet').addEventListener('click',renameSheet);$('deleteSheet').addEventListener('click',deleteSheet);
+ $('sheetTabs').addEventListener('click',e=>{const b=e.target.closest('[data-sheet]');if(!b)return;activeListId=b.dataset.sheet;selectedIds.clear();renderSheets();renderAll()});
+ function counts(){const a=activeNotes();$('totalCount').textContent=a.length;$('learnedCount').textContent=a.filter(n=>n.learned).length;$('mistakeCount').textContent=a.filter(n=>n.mistakes>0).length}
  function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));if(name==='study')startStudy();if(name==='mistakes')renderMistakes()}
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
  let selectedIds=new Set();
  function visibleNotes(){
   const q=$('searchInput').value.trim().toLowerCase();
-  return notes.filter(n=>(n.eng+' '+n.ru).toLowerCase().includes(q));
+  return activeNotes().filter(n=>(n.eng+' '+n.ru).toLowerCase().includes(q));
  }
  function updateBulkBar(){
   const visible=visibleNotes(), selectedVisible=visible.filter(n=>selectedIds.has(n.id));
@@ -224,7 +285,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  }
  function renderNotes(){
   const list=visibleNotes();
-  if(!list.length){$('notesList').innerHTML='<div class="empty">'+(notes.length?'Ничего не найдено.':'Пока нет фраз. Добавь первую фразу выше.')+'</div>';updateBulkBar();return}
+  if(!list.length){$('notesList').innerHTML='<div class="empty">'+(activeNotes().length?'Ничего не найдено.':'В этом листе пока нет фраз. Добавь первую фразу выше.')+'</div>';updateBulkBar();return}
   $('notesList').innerHTML=list.map(n=>{
    return `<article class="phrase-card" data-id="${esc(n.id)}">
     <input class="phrase-select" type="checkbox" aria-label="Выбрать фразу" data-select-id="${esc(n.id)}" ${selectedIds.has(n.id)?'checked':''}>
@@ -255,6 +316,10 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   renderNotes();
  });
  $('clearSelection').addEventListener('click',()=>{selectedIds.clear();renderNotes()});
+ $('bulkAction').addEventListener('change',()=>{
+  const target=$('bulkTargetSheet');
+  target.classList.toggle('hidden',$('bulkAction').value!=='move' || target.options.length===0);
+ });
  $('applyBulk').addEventListener('click',()=>{
   const action=$('bulkAction').value;
   const selected=notes.filter(n=>selectedIds.has(n.id));
@@ -262,7 +327,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   if(!selected.length)return;
   if(action==='edit'){
    if(selected.length!==1){alert('Для редактирования выбери только одну фразу.');return}
-   const n=selected[0];editingId=n.id;$('engInput').value=n.eng;$('ruInput').value=n.ru;
+   const n=selected[0];editingId=n.id;$('engInput').value=n.eng;$('ruInput').value=n.ru;$('phraseSheet').value=n.listId||'general';
    $('formTitle').textContent='Редактировать фразу';$('saveNote').textContent='Сохранить изменения';
    $('cancelEdit').classList.remove('hidden');$('addBox').classList.remove('collapsed');
    $('formToggleText').textContent='Скрыть форму';$('formToggleIcon').textContent='⌃';
@@ -273,7 +338,14 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
    notes=notes.filter(n=>!selectedIds.has(n.id));
   }else if(action==='learned'){selected.forEach(n=>n.learned=true)}
   else if(action==='unlearned'){selected.forEach(n=>n.learned=false)}
-  selectedIds.clear();$('bulkAction').value='';save();
+  else if(action==='move'){
+   const targetId=$('bulkTargetSheet').value;
+   if(!targetId){alert('Сначала создай другой лист или выбери лист для перемещения.');return}
+   const targetList=phraseLists.find(l=>l.id===targetId);
+   if(!targetList){alert('Целевой лист не найден. Обнови страницу.');return}
+   selected.forEach(n=>n.listId=targetId);
+  }
+  selectedIds.clear();$('bulkAction').value='';$('bulkTargetSheet').classList.add('hidden');save();
  });
  $('toggleAddForm').addEventListener('click',()=>{
   const collapsed=$('addBox').classList.toggle('collapsed');
@@ -283,8 +355,8 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  $('searchInput').addEventListener('input',renderNotes);
  $('saveNote').addEventListener('click',()=>{
   const eng=$('engInput').value.trim(),ru=$('ruInput').value.trim();if(!eng||!ru){alert('Заполни оба поля: English и русский перевод.');return}
-  if(editingId){const n=notes.find(x=>x.id===editingId);if(n){n.eng=eng;n.ru=ru}}
-  else notes.unshift({id:uid(),eng,ru,learned:false,mistakes:0,createdAt:Date.now()});
+  if(editingId){const n=notes.find(x=>x.id===editingId);if(n){n.eng=eng;n.ru=ru;n.listId=$('phraseSheet').value||activeListId}}
+  else notes.unshift({id:uid(),eng,ru,learned:false,mistakes:0,createdAt:Date.now(),listId:$('phraseSheet').value||activeListId});
   editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить фразу';$('saveNote').textContent='Добавить фразу';$('cancelEdit').classList.add('hidden');$('addBox').classList.add('collapsed');$('formToggleText').textContent='＋ Добавить фразу';$('formToggleIcon').textContent='⌄';save();
  });
  $('cancelEdit').addEventListener('click',()=>{editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить фразу';$('saveNote').textContent='Добавить фразу';$('cancelEdit').classList.add('hidden');$('addBox').classList.add('collapsed');$('formToggleText').textContent='＋ Добавить фразу';$('formToggleIcon').textContent='⌄'});
@@ -294,7 +366,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  function getPrompt(n,dir){return dir==='ru-eng'?n.ru:n.eng}
  function getAnswer(n,dir){return dir==='ru-eng'?n.eng:n.ru}
  function startStudy(){
-  studyQueue=notes.filter(n=>!$('studyUnknown').checked||!n.learned);studyIndex=0;showStudy();
+  studyQueue=activeNotes().filter(n=>!$('studyUnknown').checked||!n.learned);studyIndex=0;showStudy();
  }
  function markStudy(learned){
   const previousQueue=studyQueue.slice();
@@ -310,7 +382,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   current.learned=learned;
 
   // Пересобираем очередь с учётом фильтра «Только невыученные».
-  studyQueue=notes.filter(n=>!$('studyUnknown').checked||!n.learned);
+  studyQueue=activeNotes().filter(n=>!$('studyUnknown').checked||!n.learned);
 
   // Ищем следующую карточку с ДРУГОЙ фразой, а не просто другую запись:
   // в фразах могут быть дубликаты одной и той же фразы.
@@ -354,7 +426,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  }
  document.querySelectorAll('[data-study-direction]').forEach(b=>b.addEventListener('click',()=>{studyDirection=b.dataset.studyDirection;document.querySelectorAll('[data-study-direction]').forEach(x=>x.classList.toggle('active',x===b));startStudy()}));
  $('studyUnknown').addEventListener('change',startStudy);
- function eligible(scope){return notes.filter(n=>scope==='unknown'?!n.learned:scope==='mistakes'?n.mistakes>0:true)}
+ function eligible(scope){return activeNotes().filter(n=>scope==='unknown'?!n.learned:scope==='mistakes'?n.mistakes>0:true)}
  function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
  function beginExam(items,mode='normal'){
   if(!items.length){alert('Нет фраз для экзамена в выбранной категории.');return}
@@ -384,7 +456,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  $('newExam').onclick=()=>{$('examResult').classList.add('hidden');$('examSetup').classList.remove('hidden')};
  $('examAnswer').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('checkAnswer').classList.contains('hidden'))$('checkAnswer').click()});
  function renderMistakes(){
-  const list=notes.filter(n=>n.mistakes>0);$('mistakesList').innerHTML=list.length?list.map(n=>`<div class="note"><div class="note-main">${esc(n.eng)}</div><div class="translation">${esc(n.ru)}</div><div class="note-meta"><span class="pill">Ошибок: ${n.mistakes}</span><button class="btn secondary" data-reset="${esc(n.id)}">Сбросить ошибки</button></div></div>`).join(''):'<div class="empty">Ошибок пока нет.</div>';
+  const list=activeNotes().filter(n=>n.mistakes>0);$('mistakesList').innerHTML=list.length?list.map(n=>`<div class="note"><div class="note-main">${esc(n.eng)}</div><div class="translation">${esc(n.ru)}</div><div class="note-meta"><span class="pill">Ошибок: ${n.mistakes}</span><button class="btn secondary" data-reset="${esc(n.id)}">Сбросить ошибки</button></div></div>`).join(''):'<div class="empty">Ошибок пока нет.</div>';
  }
  $('mistakesList').addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;const n=notes.find(x=>x.id===b.dataset.reset);if(n)n.mistakes=0;save()});
  $('clearMistakes').onclick=()=>{notes.forEach(n=>n.mistakes=0);save()};
