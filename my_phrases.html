@@ -116,7 +116,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
     <div class="stats">
       <div class="stat"><b id="totalCount">0</b><span>Всего фраз</span></div>
       <div class="stat"><b id="learnedCount">0</b><span>Выучено</span></div>
-      <div class="stat"><b id="mistakeCount">0</b><span>Ошибки</span></div>
+      <div class="stat"><b id="mistakeCount">0</b><span>Ошибки экзамена</span></div>
       <div class="stat"><b id="dueCountHeader">0</b><span>К повторению</span></div>
     </div>
   </header>
@@ -125,9 +125,9 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
     <button class="tab active" data-tab="notes">Мои фразы</button>
     <button class="tab" data-tab="study">Тренажёр</button>
     <button class="tab" data-tab="exam">Экзамен</button>
-    <button class="tab" data-tab="mistakes">Ошибки</button>
+    <button class="tab" data-tab="mistakes">Ошибки экзамена</button>
     <button class="tab" data-tab="review">Повторение</button>
-    <button class="tab" data-tab="statistics">Статистика</button>
+    <button class="tab" data-tab="statistics">Статистика повторения</button>
   </nav>
 
   <section class="panel active" id="panel-notes">
@@ -279,7 +279,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 
   <section class="panel" id="panel-statistics">
     <div class="card">
-      <div class="toolbar" style="justify-content:space-between"><div><h2 style="margin:0">Статистика обучения</h2><div class="muted small">Данные сохраняются на сервере</div></div><div class="actions" style="margin:0"><button class="btn secondary" id="refreshStats">Обновить</button><button class="btn danger" id="clearStats">Очистить статистику</button></div></div>
+      <div class="toolbar" style="justify-content:space-between"><div><h2 style="margin:0">Статистика повторения</h2><div class="muted small">Результаты интервального повторения сохраняются на сервере</div></div><div class="actions" style="margin:0"><button class="btn secondary" id="refreshStats">Обновить</button><button class="btn danger" id="clearStats">Очистить статистику</button></div></div>
       <div class="field" style="max-width:360px;margin:12px 0"><label for="statsSheetScope">Показывать статистику по листу</label><select id="statsSheetScope"><option value="all">Все листы</option><option value="active">Текущий лист</option></select></div>
       <div class="srs-kpis">
         <div class="srs-kpi"><b id="statsPhrases">0</b><span>Всего фраз</span></div>
@@ -313,7 +313,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   </section>
 
   <section class="panel" id="panel-mistakes">
-    <div class="card"><h2>Мои ошибки</h2><p class="muted small">Здесь собраны фразы, на которые ты отвечал неправильно во время экзаменов.</p><div id="mistakesList"></div><div class="actions"><button class="btn secondary" id="clearMistakes">Очистить список ошибок</button></div></div>
+    <div class="card"><h2>Ошибки экзамена</h2><p class="muted small">Здесь собраны фразы, на которые ты отвечал неправильно во время экзаменов.</p><div id="mistakesList"></div><div class="actions"><button class="btn secondary" id="clearMistakes">Очистить список ошибок</button></div></div>
   </section>
 </div>
 
