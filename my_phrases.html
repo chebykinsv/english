@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 .phrase-eng{font-size:19px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;color:#26364d}
 .phrase-translation{margin-top:9px;color:#46536b;white-space:pre-wrap;overflow-wrap:anywhere}
 .phrase-card .reveal-btn{margin-top:11px;padding:8px 13px;background:#e8edf5;color:#30415c;border-radius:8px}
-.phrase-status{margin-top:10px;font-size:12px;color:#778398}
+.phrase-status{display:inline-block;margin-top:10px;font-size:12px;font-weight:650;border-radius:99px;padding:4px 9px;background:#f0f3f8;color:#59657b}.phrase-status.good{background:#e9f7ef;color:#176b40}
 .bulkbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:12px 0;background:#f0f3f8;border-radius:11px}
 .bulkbar.visible{display:flex}
 .bulkbar strong{margin-right:auto;color:#34415a}
@@ -232,7 +232,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
     <div class="phrase-eng">${esc(n.eng)}</div>
     <div class="phrase-translation hidden" id="tr-${esc(n.id)}">${esc(n.ru)}</div>
     <button class="btn reveal-btn" data-action="reveal" data-id="${esc(n.id)}">Показать перевод</button>
-    <div class="phrase-status">${n.learned?'✓ Выучено':'Не выучено'}${n.mistakes?' · Ошибок: '+n.mistakes:''}</div>
+    <div class="phrase-status ${n.learned?'good':''}">${n.learned?'✓ Выучено':'Не выучено'}${n.mistakes?' · Ошибок: '+n.mistakes:''}</div>
    </article>`;
   }).join('');
   updateBulkBar();
