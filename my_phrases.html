@@ -53,6 +53,14 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 .sheet-tab.active{background:#eaf0ff;border-color:#b9caff;color:#244fc4}.sheet-tab span{opacity:.7;font-size:12px;margin-left:5px}
 @media(max-width:650px){.sheets-head{align-items:flex-start}.sheets-actions{width:100%}.sheets-actions .btn{flex:1}.sheet-tabs{margin-right:-5px}}
 
+
+.study-direction-block{margin:8px 0 14px;padding:14px;background:#f5f7fc;border:1px solid #e3e8f1;border-radius:13px}
+.study-direction-title{font-size:13px;font-weight:700;color:#526078;margin-bottom:9px}
+.study-direction-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.study-direction-switch button{border:1px solid #d6ddeb;background:#fff;color:#34415a;border-radius:10px;padding:12px 14px;font-weight:750;min-height:48px}
+.study-direction-switch button.active{background:#3867e8;border-color:#3867e8;color:#fff;box-shadow:0 3px 10px #3867e833}
+@media(max-width:600px){.study-direction-switch{grid-template-columns:1fr}.study-direction-switch button{width:100%;text-align:center}}
+
 </style>
 </head>
 <body>
@@ -72,7 +80,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 
   <nav class="tabs">
     <button class="tab active" data-tab="notes">Мои фразы</button>
-    <button class="tab" data-tab="study">Изучение</button>
+    <button class="tab" data-tab="study">Тренажёр</button>
     <button class="tab" data-tab="exam">Экзамен</button>
     <button class="tab" data-tab="mistakes">Ошибки</button>
   </nav>
@@ -107,6 +115,13 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
     </div>
 
     <div class="card">
+      <div class="study-direction-block">
+        <div class="study-direction-title">Направление показа фраз</div>
+        <div class="study-direction-switch" role="group" aria-label="Направление перевода в списке фраз">
+          <button class="active" type="button" data-list-direction="ru-eng">🇷🇺 Русский → Английский</button>
+          <button type="button" data-list-direction="eng-ru">🇬🇧 Английский → Русский</button>
+        </div>
+      </div>
       <div class="toolbar">
         <input id="searchInput" placeholder="Поиск по английскому или русскому...">
       </div>
@@ -131,12 +146,15 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 
   <section class="panel" id="panel-study">
     <div class="card">
-      <h2>Изучение</h2>
-      <div class="toolbar">
-        <div class="seg">
-          <button class="active" data-study-direction="ru-eng">RU → ENG</button>
-          <button data-study-direction="eng-ru">ENG → RU</button>
+      <h2>Тренажёр моих фраз</h2>
+      <div class="study-direction-block">
+        <div class="study-direction-title">Выбери направление перевода</div>
+        <div class="study-direction-switch" role="group" aria-label="Направление перевода">
+          <button class="active" type="button" data-study-direction="ru-eng">🇷🇺 Русский → Английский</button>
+          <button type="button" data-study-direction="eng-ru">🇬🇧 Английский → Русский</button>
         </div>
+      </div>
+      <div class="toolbar" style="margin-top:14px">
         <label class="inline-check"><input type="checkbox" id="studyUnknown" checked style="width:auto"> Только невыученные</label>
       </div>
       <div id="studyArea" class="empty">Добавь свои фразы, чтобы начать изучение.</div>
@@ -287,17 +305,26 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   const list=visibleNotes();
   if(!list.length){$('notesList').innerHTML='<div class="empty">'+(activeNotes().length?'Ничего не найдено.':'В этом листе пока нет фраз. Добавь первую фразу выше.')+'</div>';updateBulkBar();return}
   $('notesList').innerHTML=list.map(n=>{
+   const prompt=direction==='ru-eng'?n.ru:n.eng;
+   const answer=direction==='ru-eng'?n.eng:n.ru;
+   const promptLabel=direction==='ru-eng'?'RUSSIAN':'ENGLISH';
+   const answerLabel=direction==='ru-eng'?'ENGLISH':'RUSSIAN';
    return `<article class="phrase-card" data-id="${esc(n.id)}">
     <input class="phrase-select" type="checkbox" aria-label="Выбрать фразу" data-select-id="${esc(n.id)}" ${selectedIds.has(n.id)?'checked':''}>
-    <div class="phrase-label">ENGLISH</div>
-    <div class="phrase-eng">${esc(n.eng)}</div>
-    <div class="phrase-translation hidden" id="tr-${esc(n.id)}">${esc(n.ru)}</div>
-    <button class="btn reveal-btn" data-action="reveal" data-id="${esc(n.id)}">Показать перевод</button>
+    <div class="phrase-label">${promptLabel}</div>
+    <div class="phrase-eng">${esc(prompt)}</div>
+    <div class="phrase-translation hidden" id="tr-${esc(n.id)}"><span class="phrase-label">${answerLabel}</span><br>${esc(answer)}</div>
+    <button class="btn reveal-btn" data-action="reveal" data-id="${esc(n.id)}">Показать ${direction==='ru-eng'?'английский':'русский'}</button>
     <div class="phrase-status ${n.learned?'good':''}">${n.learned?'✓ Выучено':'Не выучено'}${n.mistakes?' · Ошибок: '+n.mistakes:''}</div>
    </article>`;
   }).join('');
   updateBulkBar();
  }
+ document.querySelectorAll('[data-list-direction]').forEach(b=>b.addEventListener('click',()=>{
+  direction=b.dataset.listDirection;
+  document.querySelectorAll('[data-list-direction]').forEach(x=>x.classList.toggle('active',x===b));
+  renderNotes();
+ }));
  $('notesList').addEventListener('change',e=>{
   const c=e.target.closest('[data-select-id]');if(!c)return;
   if(c.checked)selectedIds.add(c.dataset.selectId);else selectedIds.delete(c.dataset.selectId);
