@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мои фразы — английский</title>
+<link rel="icon" href="favicon-english.ico" type="image/x-icon">
+<link rel="icon" href="favicon-english.png" type="image/png">
 <style>
 :root{--bg:#f4f6fb;--card:#fff;--text:#172033;--muted:#68738a;--line:#e3e8f1;--accent:#3867e8;--accent2:#244fc4;--good:#16834b;--bad:#c43e48;--soft:#eef2ff;--shadow:0 8px 28px rgba(25,40,75,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -62,6 +64,12 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 @media(max-width:600px){.study-direction-switch{grid-template-columns:1fr}.study-direction-switch button{width:100%;text-align:center}}
 
 
+.import-card{padding:16px 18px}
+.import-summary{cursor:pointer;list-style:none;font-size:17px;font-weight:700;color:#34415a;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.import-summary::-webkit-details-marker{display:none}
+.import-summary::after{content:"＋";color:var(--accent);font-size:20px;line-height:1}
+.import-card[open] .import-summary::after{content:"−"}
+.import-content{padding-top:14px}
 .import-card .import-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .import-preview{margin-top:12px;padding:12px;background:#f5f7fb;border-radius:10px;font-size:14px}
 .import-preview ul{margin:8px 0 0;padding-left:22px;max-height:190px;overflow:auto}
@@ -159,8 +167,9 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
       </div>
     </div>
 
-    <div class="card import-card">
-      <h2>Загрузить фразы из JSON</h2>
+    <details class="card import-card">
+      <summary class="import-summary">＋ Загрузить фразы из JSON</summary>
+      <div class="import-content">
       <p class="muted small">В JSON должны быть только два поля: <b>eng</b> и <b>ru</b>. Лист выбирается здесь, на сайте.</p>
       <div class="import-grid">
         <div class="field"><label for="importSheet">Добавить в лист</label><select id="importSheet"></select></div>
@@ -169,7 +178,8 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
       <div id="importPreview" class="import-preview hidden"></div>
       <div class="actions"><button class="btn" id="importButton" type="button" disabled>Импортировать фразы</button><button class="btn secondary" id="clearImport" type="button">Очистить</button></div>
       <div class="import-status" id="importStatus">Повторы во всех листах и внутри самого файла будут пропущены. Существующие фразы не перезаписываются.</div>
-    </div>
+      </div>
+    </details>
 
     <div class="card">
       <div class="study-direction-block">
