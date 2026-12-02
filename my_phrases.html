@@ -61,6 +61,14 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 .study-direction-switch button.active{background:#3867e8;border-color:#3867e8;color:#fff;box-shadow:0 3px 10px #3867e833}
 @media(max-width:600px){.study-direction-switch{grid-template-columns:1fr}.study-direction-switch button{width:100%;text-align:center}}
 
+
+.import-card .import-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.import-preview{margin-top:12px;padding:12px;background:#f5f7fb;border-radius:10px;font-size:14px}
+.import-preview ul{margin:8px 0 0;padding-left:22px;max-height:190px;overflow:auto}
+.import-preview li{margin:4px 0}
+.import-status{margin-top:8px;font-size:13px;color:#526078}
+@media(max-width:640px){.import-card .import-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -112,6 +120,18 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
           <button class="btn secondary hidden" id="cancelEdit">Отмена</button>
         </div>
       </div>
+    </div>
+
+    <div class="card import-card">
+      <h2>Загрузить фразы из JSON</h2>
+      <p class="muted small">В JSON должны быть только два поля: <b>eng</b> и <b>ru</b>. Лист выбирается здесь, на сайте.</p>
+      <div class="import-grid">
+        <div class="field"><label for="importSheet">Добавить в лист</label><select id="importSheet"></select></div>
+        <div class="field"><label for="jsonFile">JSON-файл</label><input id="jsonFile" type="file" accept=".json,application/json"></div>
+      </div>
+      <div id="importPreview" class="import-preview hidden"></div>
+      <div class="actions"><button class="btn" id="importButton" type="button" disabled>Импортировать фразы</button><button class="btn secondary" id="clearImport" type="button">Очистить</button></div>
+      <div class="import-status" id="importStatus">Повторы во всех листах и внутри самого файла будут пропущены. Существующие фразы не перезаписываются.</div>
     </div>
 
     <div class="card">
@@ -222,7 +242,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   </main>`;
   return;
  }
- let notes=[], phraseLists=[{id:'general',name:'Общий'}], activeListId='general', editingId=null, direction='ru-eng', studyDirection='ru-eng', studyQueue=[], studyIndex=0;
+ let notes=[], phraseLists=[{id:'general',name:'Общий'}], activeListId='general', editingId=null, direction='ru-eng', studyDirection='ru-eng', studyQueue=[], studyIndex=0, pendingImport=[];
  let examQueue=[], examIndex=0, examCorrect=0, examMistakes=[], currentExamMode='normal', lastWrongIds=[];
  const $=id=>document.getElementById(id);
  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -248,9 +268,60 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   try{
    const token=await getCsrf();
    await api('/api/my-phrases',{method:'PUT',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({phrases: notes})});
-   renderSheets();renderAll(options);
-  }catch(error){alert('Не удалось сохранить фразы на сервере: '+error.message)}
+   renderSheets();renderAll(options);return true;
+  }catch(error){alert('Не удалось сохранить фразы на сервере: '+error.message);return false}
  }
+ function importKey(value){return String(value??'').normalize('NFKC').toLocaleLowerCase('en').replace(/[’‘`]/g,"'").replace(/[\p{P}\p{S}]/gu,' ').replace(/\s+/g,' ').trim()}
+ function existingPhraseKeys(){return new Set(notes.map(n=>importKey(n.eng)).filter(Boolean))}
+ function renderImportPreview(){
+  const box=$('importPreview'),targetId=$('importSheet').value||activeListId;
+  const existing=existingPhraseKeys();
+  const seen=new Set();let duplicates=0;
+  const rows=pendingImport.map(item=>{
+   const key=importKey(item.eng);const duplicate=existing.has(key)||seen.has(key);
+   if(duplicate)duplicates++;else seen.add(key);
+   return {...item,duplicate};
+  });
+  box.classList.remove('hidden');
+  box.innerHTML=`<b>Найдено фраз: ${rows.length}</b><br><span class="muted">Будет добавлено: ${rows.length-duplicates}. Пропущено повторов: ${duplicates}.</span><ul>${rows.slice(0,30).map((x,i)=>`<li>${esc(x.eng)} — ${esc(x.ru)}${x.duplicate?' <span class="muted">(повтор, будет пропущен)</span>':''}</li>`).join('')}${rows.length>30?`<li class="muted">И ещё ${rows.length-30} фраз…</li>`:''}</ul>`;
+  $('importButton').disabled=rows.length===0||rows.every(x=>x.duplicate);
+  $('importButton').dataset.ready='1';
+ }
+ function clearImport(){pendingImport=[];$('jsonFile').value='';$('importPreview').classList.add('hidden');$('importPreview').innerHTML='';$('importButton').disabled=true;$('importStatus').textContent='Повторы во всех листах и внутри самого файла будут пропущены. Существующие фразы не перезаписываются.'}
+ $('jsonFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file){clearImport();return}
+  if(file.size>5*1024*1024){clearImport();$('importStatus').textContent='Файл слишком большой. Максимальный размер — 5 МБ.';return}
+  try{
+   const raw=(await file.text()).replace(/^\uFEFF/,'');const parsed=JSON.parse(raw);
+   const arr=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.phrases)?parsed.phrases:null);
+   if(!arr)throw new Error('Ожидается JSON-массив фраз или объект с массивом phrases.');
+   const invalid=[];const valid=[];
+   arr.forEach((item,i)=>{
+    const eng=String(item?.eng??'').trim(),ru=String(item?.ru??'').trim();
+    if(!eng||!ru)invalid.push(i+1);else valid.push({eng,ru});
+   });
+   if(invalid.length)throw new Error('Не заполнены eng или ru в строках: '+invalid.slice(0,10).join(', ')+(invalid.length>10?'…':''));
+   if(!valid.length)throw new Error('В файле нет фраз для импорта.');
+   pendingImport=valid;renderImportPreview();$('importStatus').textContent='Файл проверен. Выбери лист и нажми «Импортировать фразы».';
+  }catch(err){clearImport();$('importStatus').textContent='Ошибка JSON: '+err.message}
+ });
+ $('importSheet').addEventListener('change',()=>{if(pendingImport.length)renderImportPreview()});
+ $('clearImport').addEventListener('click',clearImport);
+ $('importButton').addEventListener('click',async()=>{
+  if(!pendingImport.length)return;
+  const targetId=$('importSheet').value||activeListId;
+  const existing=existingPhraseKeys();
+  const seen=new Set();const toAdd=[];let skipped=0;
+  pendingImport.forEach(item=>{const key=importKey(item.eng);if(existing.has(key)||seen.has(key)){skipped++;return}seen.add(key);toAdd.push(item)});
+  if(!toAdd.length){$('importStatus').textContent='Новых фраз нет: все записи уже существуют в твоих листах или повторяются в файле.';return}
+  const listName=phraseLists.find(l=>l.id===targetId)?.name||'выбранный лист';
+  if(!confirm(`Добавить ${toAdd.length} фраз в лист «${listName}»? Повторы во всех листах будут пропущены (${skipped}).`))return;
+  const previous=notes;
+  notes=[...toAdd.map(item=>({id:uid(),eng:item.eng,ru:item.ru,learned:false,mistakes:0,createdAt:Date.now(),listId:targetId})),...notes];
+  const ok=await save();
+  if(ok){$('importStatus').textContent=`Импорт завершён. Добавлено: ${toAdd.length}. Пропущено повторов: ${skipped}.`;clearImport();$('importStatus').textContent=`Импорт завершён. Добавлено: ${toAdd.length}. Пропущено повторов: ${skipped}.`}
+  else notes=previous;
+ });
  function activeNotes(){return notes.filter(n=>(n.listId||'general')===activeListId)}
  function renderSheets(){
   $('sheetTabs').innerHTML=phraseLists.map(l=>{
@@ -259,6 +330,11 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   }).join('');
   $('phraseSheet').innerHTML=phraseLists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
   $('phraseSheet').value=activeListId;
+  const importSelect=$('importSheet');
+  const previousImportSheet=importSelect.value;
+  importSelect.innerHTML=phraseLists.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  importSelect.value=phraseLists.some(l=>l.id===previousImportSheet)?previousImportSheet:activeListId;
+  if(pendingImport.length)renderImportPreview();
   const moveTargets=phraseLists.filter(l=>l.id!==activeListId);
   $('bulkTargetSheet').innerHTML='<option value="">Выбери существующий лист…</option>'+moveTargets.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
   $('bulkTargetSheet').disabled=moveTargets.length===0;
