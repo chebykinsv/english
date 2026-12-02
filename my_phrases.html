@@ -14,6 +14,37 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
 .note{border:1px solid var(--line);border-radius:13px;padding:15px;margin:10px 0;background:#fff}.note-main{font-size:17px;font-weight:700;overflow-wrap:anywhere}.translation{margin-top:8px;color:#46536b;white-space:pre-wrap}.note-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.pill{font-size:12px;border-radius:99px;padding:4px 9px;background:#f0f3f8;color:#59657b}.pill.good{background:#e9f7ef;color:var(--good)}.muted{color:var(--muted)}.empty{text-align:center;padding:34px 12px;color:var(--muted)}
 .exam-question{text-align:center;padding:22px 8px}.exam-question .prompt{font-size:25px;font-weight:750;margin:14px 0 20px;overflow-wrap:anywhere}.progress{height:7px;background:#edf0f6;border-radius:10px;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0;transition:width .2s}.feedback{padding:12px;border-radius:10px;margin-top:12px}.feedback.good{background:#eaf7ef;color:#176b40}.feedback.bad{background:#fff0f0;color:#a52d38}.hidden{display:none!important}.result{text-align:center;padding:20px}.result strong{font-size:38px;display:block}.small{font-size:13px}.note-actions{display:flex;gap:7px;flex-wrap:wrap}.inline-check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
 @media(max-width:650px){.wrap{padding:18px 12px 40px}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.tabs{overflow:auto}.tab{white-space:nowrap;padding:9px 12px}.card{padding:16px}.exam-question .prompt{font-size:21px}}
+
+/* Компактный список фраз: управление через выделение */
+.add-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left}
+.add-box.collapsed .add-content{display:none}
+.phrase-card{position:relative;background:#fff;border:1px solid #e3e8f1;border-left:4px solid #2fa66a;border-radius:12px;padding:15px 16px 14px 54px;margin:12px 0;box-shadow:0 3px 12px rgba(25,40,75,.045)}
+.phrase-select{position:absolute;left:17px;top:19px;width:19px;height:19px;accent-color:#3867e8}
+.phrase-label{display:inline-block;font-size:11px;letter-spacing:.08em;font-weight:800;color:#66809f;background:#edf2f7;border-radius:4px;padding:3px 7px;margin-bottom:5px}
+.phrase-eng{font-size:19px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;color:#26364d}
+.phrase-translation{margin-top:9px;color:#46536b;white-space:pre-wrap;overflow-wrap:anywhere}
+.phrase-card .reveal-btn{margin-top:11px;padding:8px 13px;background:#e8edf5;color:#30415c;border-radius:8px}
+.phrase-status{margin-top:10px;font-size:12px;color:#778398}
+.bulkbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:12px 0;background:#f0f3f8;border-radius:11px}
+.bulkbar.visible{display:flex}
+.bulkbar strong{margin-right:auto;color:#34415a}
+.bulkbar select{width:auto;min-width:170px;padding:8px 10px}
+.select-all-row{display:flex;align-items:center;gap:8px;color:#68738a;font-size:13px;margin:4px 0 8px}
+.select-all-row input{width:17px;height:17px;accent-color:#3867e8}
+@media(max-width:650px){
+ .wrap{padding:14px 10px 32px}
+ .top h1{font-size:24px}
+ .stats{width:100%;gap:7px}
+ .stat{flex:1;min-width:0;padding:7px 9px}
+ .stat b{font-size:18px}
+ .phrase-card{padding:13px 12px 13px 45px;margin:10px 0;border-radius:11px}
+ .phrase-select{left:13px;top:17px}
+ .phrase-eng{font-size:17px}
+ .bulkbar{gap:7px}
+ .bulkbar select{flex:1;min-width:0}
+ .bulkbar .btn{padding:9px 11px}
+}
+
 </style>
 </head>
 <body>
@@ -39,25 +70,37 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
   </nav>
 
   <section class="panel active" id="panel-notes">
-    <div class="card">
-      <h2 id="formTitle">Добавить фразу</h2>
-      <div class="grid">
-        <div class="field"><label for="engInput">English</label><input id="engInput" placeholder="Например: I am looking for a job." autocomplete="off" lang="en" spellcheck="true"></div>
-        <div class="field"><label for="ruInput">Русский перевод</label><input id="ruInput" placeholder="Например: Я ищу работу." autocomplete="off"></div>
-      </div>
-      <div class="actions">
-        <button class="btn" id="saveNote">Добавить фразу</button>
-        <button class="btn secondary hidden" id="cancelEdit">Отмена</button>
+    <div class="card add-box collapsed" id="addBox">
+      <button class="btn secondary add-toggle" id="toggleAddForm" type="button"><span id="formToggleText">＋ Добавить фразу</span><span id="formToggleIcon">⌄</span></button>
+      <div class="add-content" id="addContent">
+        <h2 id="formTitle" style="margin-top:16px">Добавить фразу</h2>
+        <div class="grid">
+          <div class="field"><label for="engInput">English</label><input id="engInput" placeholder="Например: I am looking for a job." autocomplete="off" lang="en" spellcheck="true"></div>
+          <div class="field"><label for="ruInput">Русский перевод</label><input id="ruInput" placeholder="Например: Я ищу работу." autocomplete="off"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="saveNote">Добавить фразу</button>
+          <button class="btn secondary hidden" id="cancelEdit">Отмена</button>
+        </div>
       </div>
     </div>
 
     <div class="card">
       <div class="toolbar">
         <input id="searchInput" placeholder="Поиск по английскому или русскому...">
-        <div class="seg" aria-label="Направление отображения">
-          <button class="active" data-direction="ru-eng">RU → ENG</button>
-          <button data-direction="eng-ru">ENG → RU</button>
-        </div>
+      </div>
+      <div class="select-all-row"><input type="checkbox" id="selectAll"><label for="selectAll">Выбрать все показанные фразы</label></div>
+      <div class="bulkbar" id="bulkBar">
+        <strong id="selectedCount">Выбрано: 0</strong>
+        <select id="bulkAction" aria-label="Действие с выбранными фразами">
+          <option value="">Выберите действие…</option>
+          <option value="learned">Отметить как выученные</option>
+          <option value="unlearned">Снять отметку «Выучено»</option>
+          <option value="edit">Изменить одну фразу</option>
+          <option value="delete">Удалить выбранные</option>
+        </select>
+        <button class="btn" id="applyBulk" type="button">Применить</button>
+        <button class="btn secondary" id="clearSelection" type="button">Снять выбор</button>
       </div>
       <div id="notesList"></div>
     </div>
@@ -167,28 +210,84 @@ button{font:inherit;cursor:pointer}.btn{border:0;border-radius:10px;padding:10px
  function counts(){$('totalCount').textContent=notes.length;$('learnedCount').textContent=notes.filter(n=>n.learned).length;$('mistakeCount').textContent=notes.filter(n=>n.mistakes>0).length}
  function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));if(name==='study')startStudy();if(name==='mistakes')renderMistakes()}
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
- function renderNotes(){
-  const q=$('searchInput').value.trim().toLowerCase();const list=notes.filter(n=>(n.eng+' '+n.ru).toLowerCase().includes(q));
-  if(!list.length){$('notesList').innerHTML='<div class="empty">'+(notes.length?'Ничего не найдено.':'Пока нет фраз. Добавь первую фразу выше.')+'</div>';return}
-  $('notesList').innerHTML=list.map(n=>{
-   const front=direction==='ru-eng'?n.ru:n.eng, back=direction==='ru-eng'?n.eng:n.ru;
-   return `<article class="note" data-id="${esc(n.id)}"><div class="note-main">${esc(front)}</div><div class="translation hidden" id="tr-${esc(n.id)}">${esc(back)}</div><div class="note-meta"><span class="pill ${n.learned?'good':''}">${n.learned?'Выучено':'Не выучено'}</span><div class="note-actions"><button class="btn ghost" data-action="reveal" data-id="${esc(n.id)}">Показать перевод</button><button class="btn ${n.learned?'secondary':'ghost'}" data-action="toggle-learned" data-id="${esc(n.id)}">${n.learned?'Снять отметку «Выучено»':'Отметить не выучено'}</button><button class="btn secondary" data-action="edit" data-id="${esc(n.id)}">Изменить</button><button class="btn danger" data-action="delete" data-id="${esc(n.id)}">Удалить</button></div></div></article>`;
-  }).join('');
+ let selectedIds=new Set();
+ function visibleNotes(){
+  const q=$('searchInput').value.trim().toLowerCase();
+  return notes.filter(n=>(n.eng+' '+n.ru).toLowerCase().includes(q));
  }
- $('notesList').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-action]');if(!b)return;const n=notes.find(x=>x.id===b.dataset.id);if(!n)return;
-  if(b.dataset.action==='reveal'){const el=$('tr-'+n.id);const hidden=el.classList.toggle('hidden');b.textContent=hidden?'Показать перевод':'Скрыть перевод'}
-  if(b.dataset.action==='toggle-learned'){n.learned=!n.learned;save()}
-  if(b.dataset.action==='edit'){editingId=n.id;$('engInput').value=n.eng;$('ruInput').value=n.ru;$('formTitle').textContent='Редактировать фразу';$('saveNote').textContent='Сохранить изменения';$('cancelEdit').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-  if(b.dataset.action==='delete'&&confirm('Удалить эту фразу?')){notes=notes.filter(x=>x.id!==n.id);save()}
+ function updateBulkBar(){
+  const visible=visibleNotes(), selectedVisible=visible.filter(n=>selectedIds.has(n.id));
+  $('selectedCount').textContent='Выбрано: '+selectedIds.size;
+  $('bulkBar').classList.toggle('visible',selectedIds.size>0);
+  $('selectAll').checked=visible.length>0&&selectedVisible.length===visible.length;
+  $('selectAll').indeterminate=selectedVisible.length>0&&selectedVisible.length<visible.length;
+ }
+ function renderNotes(){
+  const list=visibleNotes();
+  if(!list.length){$('notesList').innerHTML='<div class="empty">'+(notes.length?'Ничего не найдено.':'Пока нет фраз. Добавь первую фразу выше.')+'</div>';updateBulkBar();return}
+  $('notesList').innerHTML=list.map(n=>{
+   return `<article class="phrase-card" data-id="${esc(n.id)}">
+    <input class="phrase-select" type="checkbox" aria-label="Выбрать фразу" data-select-id="${esc(n.id)}" ${selectedIds.has(n.id)?'checked':''}>
+    <div class="phrase-label">ENGLISH</div>
+    <div class="phrase-eng">${esc(n.eng)}</div>
+    <div class="phrase-translation hidden" id="tr-${esc(n.id)}">${esc(n.ru)}</div>
+    <button class="btn reveal-btn" data-action="reveal" data-id="${esc(n.id)}">Показать перевод</button>
+    <div class="phrase-status">${n.learned?'✓ Выучено':'Не выучено'}${n.mistakes?' · Ошибок: '+n.mistakes:''}</div>
+   </article>`;
+  }).join('');
+  updateBulkBar();
+ }
+ $('notesList').addEventListener('change',e=>{
+  const c=e.target.closest('[data-select-id]');if(!c)return;
+  if(c.checked)selectedIds.add(c.dataset.selectId);else selectedIds.delete(c.dataset.selectId);
+  updateBulkBar();
  });
+ $('notesList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-action]');if(!b)return;
+  const n=notes.find(x=>x.id===b.dataset.id);if(!n)return;
+  if(b.dataset.action==='reveal'){
+   const el=$('tr-'+n.id),hidden=el.classList.toggle('hidden');
+   b.textContent=hidden?'Показать перевод':'Скрыть перевод';
+  }
+ });
+ $('selectAll').addEventListener('change',()=>{
+  visibleNotes().forEach(n=>{if($('selectAll').checked)selectedIds.add(n.id);else selectedIds.delete(n.id)});
+  renderNotes();
+ });
+ $('clearSelection').addEventListener('click',()=>{selectedIds.clear();renderNotes()});
+ $('applyBulk').addEventListener('click',()=>{
+  const action=$('bulkAction').value;
+  const selected=notes.filter(n=>selectedIds.has(n.id));
+  if(!action){alert('Сначала выбери действие.');return}
+  if(!selected.length)return;
+  if(action==='edit'){
+   if(selected.length!==1){alert('Для редактирования выбери только одну фразу.');return}
+   const n=selected[0];editingId=n.id;$('engInput').value=n.eng;$('ruInput').value=n.ru;
+   $('formTitle').textContent='Редактировать фразу';$('saveNote').textContent='Сохранить изменения';
+   $('cancelEdit').classList.remove('hidden');$('addBox').classList.remove('collapsed');
+   $('formToggleText').textContent='Скрыть форму';$('formToggleIcon').textContent='⌃';
+   window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  if(action==='delete'){
+   if(!confirm('Удалить выбранные фразы ('+selected.length+')?'))return;
+   notes=notes.filter(n=>!selectedIds.has(n.id));
+  }else if(action==='learned'){selected.forEach(n=>n.learned=true)}
+  else if(action==='unlearned'){selected.forEach(n=>n.learned=false)}
+  selectedIds.clear();$('bulkAction').value='';save();
+ });
+ $('toggleAddForm').addEventListener('click',()=>{
+  const collapsed=$('addBox').classList.toggle('collapsed');
+  $('formToggleText').textContent=collapsed?'＋ Добавить фразу':'Скрыть форму';
+  $('formToggleIcon').textContent=collapsed?'⌄':'⌃';
+ });
+ $('searchInput').addEventListener('input',renderNotes);
  $('saveNote').addEventListener('click',()=>{
   const eng=$('engInput').value.trim(),ru=$('ruInput').value.trim();if(!eng||!ru){alert('Заполни оба поля: English и русский перевод.');return}
   if(editingId){const n=notes.find(x=>x.id===editingId);if(n){n.eng=eng;n.ru=ru}}
   else notes.unshift({id:uid(),eng,ru,learned:false,mistakes:0,createdAt:Date.now()});
-  editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить фразу';$('saveNote').textContent='Добавить фразу';$('cancelEdit').classList.add('hidden');save();
+  editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить фразу';$('saveNote').textContent='Добавить фразу';$('cancelEdit').classList.add('hidden');$('addBox').classList.add('collapsed');$('formToggleText').textContent='＋ Добавить фразу';$('formToggleIcon').textContent='⌄';save();
  });
- $('cancelEdit').addEventListener('click',()=>{editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить фразу';$('saveNote').textContent='Добавить фразу';$('cancelEdit').classList.add('hidden')});
+ $('cancelEdit').addEventListener('click',()=>{editingId=null;$('engInput').value='';$('ruInput').value='';$('formTitle').textContent='Добавить фразу';$('saveNote').textContent='Добавить фразу';$('cancelEdit').classList.add('hidden');$('addBox').classList.add('collapsed');$('formToggleText').textContent='＋ Добавить фразу';$('formToggleIcon').textContent='⌄'});
  $('searchInput').addEventListener('input',renderNotes);
  document.querySelectorAll('[data-direction]').forEach(b=>b.addEventListener('click',()=>{direction=b.dataset.direction;document.querySelectorAll('[data-direction]').forEach(x=>x.classList.toggle('active',x===b));renderNotes()}));
  function renderAll(options={}){counts();renderNotes();renderMistakes();if(!options.preserveStudy&&document.querySelector('#panel-study').classList.contains('active'))startStudy()}
