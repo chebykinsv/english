@@ -1,0 +1,202 @@
+[
+  {
+    "eng": "I'd like to book a room.",
+    "ru": "Я хотел бы забронировать номер."
+  },
+  {
+    "eng": "Do you have a room for two people?",
+    "ru": "У вас есть номер на двоих?"
+  },
+  {
+    "eng": "Is breakfast included in the price?",
+    "ru": "Завтрак включён в стоимость?"
+  },
+  {
+    "eng": "Can I see the room, please?",
+    "ru": "Можно посмотреть номер?"
+  },
+  {
+    "eng": "What time is check-out?",
+    "ru": "Во сколько выезд из отеля?"
+  },
+  {
+    "eng": "Could you call a taxi for me?",
+    "ru": "Не могли бы вы вызвать мне такси?"
+  },
+  {
+    "eng": "I have a reservation under the name Ivanov.",
+    "ru": "У меня бронь на имя Иванов."
+  },
+  {
+    "eng": "My room key doesn't work.",
+    "ru": "Мой ключ от номера не работает."
+  },
+  {
+    "eng": "Could I have another towel, please?",
+    "ru": "Можно мне ещё одно полотенце?"
+  },
+  {
+    "eng": "Is there free Wi-Fi here?",
+    "ru": "Здесь есть бесплатный Wi-Fi?"
+  },
+  {
+    "eng": "Where can I buy a bus ticket?",
+    "ru": "Где я могу купить билет на автобус?"
+  },
+  {
+    "eng": "Does this bus go to the city centre?",
+    "ru": "Этот автобус идёт до центра города?"
+  },
+  {
+    "eng": "Which platform does the train leave from?",
+    "ru": "С какой платформы отправляется поезд?"
+  },
+  {
+    "eng": "What time does the next train arrive?",
+    "ru": "Во сколько прибывает следующий поезд?"
+  },
+  {
+    "eng": "Is this seat taken?",
+    "ru": "Это место занято?"
+  },
+  {
+    "eng": "I'd like a one-way ticket to London.",
+    "ru": "Я хотел бы билет в один конец до Лондона."
+  },
+  {
+    "eng": "I'd like a return ticket, please.",
+    "ru": "Мне нужен билет туда и обратно."
+  },
+  {
+    "eng": "Do I need to change trains?",
+    "ru": "Мне нужно пересесть на другой поезд?"
+  },
+  {
+    "eng": "How many stops are there?",
+    "ru": "Сколько здесь остановок?"
+  },
+  {
+    "eng": "Please tell me when we get to the station.",
+    "ru": "Пожалуйста, скажите мне, когда мы приедем на станцию."
+  },
+  {
+    "eng": "Where is the nearest bus stop?",
+    "ru": "Где ближайшая автобусная остановка?"
+  },
+  {
+    "eng": "Could you show me the way on the map?",
+    "ru": "Не могли бы вы показать мне дорогу на карте?"
+  },
+  {
+    "eng": "I'm looking for the old town.",
+    "ru": "Я ищу старый город."
+  },
+  {
+    "eng": "Is it within walking distance?",
+    "ru": "До этого места можно дойти пешком?"
+  },
+  {
+    "eng": "How far is the beach from here?",
+    "ru": "Как далеко отсюда до пляжа?"
+  },
+  {
+    "eng": "Can I pay by card?",
+    "ru": "Я могу оплатить картой?"
+  },
+  {
+    "eng": "Could I have the menu, please?",
+    "ru": "Можно мне меню, пожалуйста?"
+  },
+  {
+    "eng": "I'd like a table by the window.",
+    "ru": "Я хотел бы столик у окна."
+  },
+  {
+    "eng": "Could we have the bill, please?",
+    "ru": "Можно нам счёт, пожалуйста?"
+  },
+  {
+    "eng": "I'm allergic to nuts.",
+    "ru": "У меня аллергия на орехи."
+  },
+  {
+    "eng": "Does this dish contain meat?",
+    "ru": "В этом блюде есть мясо?"
+  },
+  {
+    "eng": "Could you make it without onions?",
+    "ru": "Не могли бы вы приготовить это без лука?"
+  },
+  {
+    "eng": "I'd like a bottle of still water.",
+    "ru": "Я хотел бы бутылку негазированной воды."
+  },
+  {
+    "eng": "Where is the nearest pharmacy?",
+    "ru": "Где ближайшая аптека?"
+  },
+  {
+    "eng": "I need a doctor.",
+    "ru": "Мне нужен врач."
+  },
+  {
+    "eng": "I've lost my passport.",
+    "ru": "Я потерял паспорт."
+  },
+  {
+    "eng": "My luggage hasn't arrived.",
+    "ru": "Мой багаж не прибыл."
+  },
+  {
+    "eng": "Where can I collect my luggage?",
+    "ru": "Где я могу получить свой багаж?"
+  },
+  {
+    "eng": "My flight has been delayed.",
+    "ru": "Мой рейс задержали."
+  },
+  {
+    "eng": "Where is the check-in desk?",
+    "ru": "Где стойка регистрации?"
+  },
+  {
+    "eng": "Can I take this bag as hand luggage?",
+    "ru": "Можно взять эту сумку в ручную кладь?"
+  },
+  {
+    "eng": "Do I have to take off my shoes?",
+    "ru": "Мне нужно снять обувь?"
+  },
+  {
+    "eng": "Is this the queue for passport control?",
+    "ru": "Это очередь на паспортный контроль?"
+  },
+  {
+    "eng": "Could you help me fill in this form?",
+    "ru": "Не могли бы вы помочь мне заполнить эту форму?"
+  },
+  {
+    "eng": "I don't understand the announcement.",
+    "ru": "Я не понимаю объявление."
+  },
+  {
+    "eng": "Could you speak more slowly, please?",
+    "ru": "Не могли бы вы говорить помедленнее?"
+  },
+  {
+    "eng": "I need a local SIM card.",
+    "ru": "Мне нужна местная SIM-карта."
+  },
+  {
+    "eng": "Where can I exchange money?",
+    "ru": "Где я могу обменять деньги?"
+  },
+  {
+    "eng": "Can you recommend a good place to visit?",
+    "ru": "Можете посоветовать хорошее место для посещения?"
+  },
+  {
+    "eng": "What time does the museum open?",
+    "ru": "Во сколько открывается музей?"
+  }
+]
