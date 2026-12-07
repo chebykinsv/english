@@ -355,7 +355,7 @@ function checkAnswer() {
   const feedback = document.getElementById("feedback");
   const actions = document.getElementById("decisionActions");
 
-  // Повторное нажатие: фиксируем ошибку (если она была) и переходим дальше.
+  // Повторное нажатие: если ошибку не отменили, записываем её и переходим дальше.
   if (checked) {
     if (!currentWasExact && !mistakeRecorded) recordMistake();
     nextQuestion();
@@ -379,7 +379,7 @@ function checkAnswer() {
     feedback.innerHTML = `<div class="wrong-text">✗ Ошибка.</div>
       <div class="muted">Правильный ответ:</div>
       <div class="expected">${escapeHtml(q.en)}</div>`;
-    recordMistake();
+    // Ошибку пока не записываем: пользователь может отменить её кнопкой.
     actions.innerHTML = `<button class="success" type="button" onclick="acceptCurrentAnswer()">Не считать ошибкой</button>`;
     actions.classList.remove("hidden");
   }
@@ -394,12 +394,12 @@ function recordMistake() {
   document.getElementById("scoreText").textContent = `Верно: ${correct} · Ошибки: ${mistakes.length}`;
 }
 function acceptCurrentAnswer() {
-  if (!checked || currentWasExact || !mistakeRecorded) return;
-  mistakes.pop();
-  mistakeRecorded = false;
+  if (!checked || currentWasExact || mistakeRecorded) return;
+  // Помечаем ответ принятым, но к следующей фразе не переходим.
+  // Второе нажатие Enter выполнит переход без записи ошибки.
   currentWasExact = true;
   correct++;
-  document.getElementById("feedback").innerHTML = `<div class="correct-text">✓ Ответ засчитан. Опечатка или допустимый вариант.</div>`;
+  document.getElementById("feedback").innerHTML = `<div class="correct-text">✓ Ответ засчитан. Ошибка не будет учитываться.</div>`;
   document.getElementById("decisionActions").classList.add("hidden");
   document.getElementById("scoreText").textContent = `Верно: ${correct} · Ошибки: ${mistakes.length}`;
 }
