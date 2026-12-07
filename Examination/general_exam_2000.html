@@ -512,11 +512,14 @@ function quitExam() {
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
-document.getElementById("answerInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    checkAnswer();
-  }
+// Enter обрабатывается на уровне документа: после первой проверки поле
+// отключается (disabled), поэтому обработчик самого input не получает второе нажатие.
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const exam = document.getElementById("exam");
+  if (!exam || exam.classList.contains("hidden")) return;
+  e.preventDefault();
+  checkAnswer();
 });
 
 function openPreparation() {
