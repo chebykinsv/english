@@ -231,7 +231,7 @@ function renderQuestion(){
  const actions=document.createElement('div');actions.className='row';
  const check=document.createElement('button');check.id='examCheck';check.textContent='Проверить';
  const next=document.createElement('button');next.id='examNext';next.className='secondary';next.textContent=examIndex===examItems.length-1?'Завершить':'Следующая фраза';next.hidden=true;
- check.onclick=()=>{if(answered||!input.value.trim())return;answered=true;const ok=norm(input.value)===norm(expected);feedback.className='feedback '+(ok?'good':'bad');if(ok){examCorrect++;feedback.textContent='Верно!'}else{examMistakes.push(item);feedback.textContent='Правильный ответ: '+expected}input.disabled=true;check.hidden=true;next.hidden=false;next.focus()};
+ check.onclick=()=>{if(answered||!input.value.trim())return;answered=true;const userAnswer=input.value.trim();const ok=norm(userAnswer)===norm(expected);feedback.className='feedback '+(ok?'good':'bad');if(ok){examCorrect++;feedback.textContent='Верно!'}else{examMistakes.push(item);feedback.replaceChildren();const status=document.createElement('strong');status.textContent='Ошибка. Ответ неверный.';const entered=document.createElement('div');entered.textContent='Твой ответ: '+userAnswer;const correct=document.createElement('div');correct.textContent='Правильный ответ: '+expected;feedback.append(status,entered,correct)}input.disabled=true;check.hidden=true;next.hidden=false;next.focus()};
  next.onclick=()=>{examIndex++;renderQuestion()};
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!answered)check.click();else next.click()}});
  actions.append(check,next);area.append(progress,prompt,input,feedback,actions);input.focus();
