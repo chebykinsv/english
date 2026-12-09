@@ -22,6 +22,16 @@ button.secondary{background:#eaf0f8;color:#34415a}button.danger{background:#fee2
 .empty{padding:22px;text-align:center;color:#718096;background:#f8fafc;border-radius:9px}
 .hidden{display:none!important}.small{font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:600px){header{align-items:flex-start}h1{font-size:23px}.panel{padding:14px}}
+
+#examModal{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.62);display:none;align-items:center;justify-content:center;padding:18px}
+#examModal.open{display:flex}
+#examModal .exam-dialog{width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 60px #0004}
+#examModal .exam-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e5eaf1;padding-bottom:12px;margin-bottom:12px}
+#examModal .exam-dialog-head strong{font-size:18px}
+#examModal .exam-close{background:#eaf0f8;color:#34415a;padding:8px 12px}
+#examModal #examArea input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:17px}
+@media(max-width:600px){#examModal{padding:8px}#examModal .exam-dialog{padding:16px;max-height:95vh}}
+
 </style>
 </head>
 <body>
@@ -66,10 +76,18 @@ button.secondary{background:#eaf0f8;color:#34415a}button.danger{background:#fee2
    <button id="startExam" disabled>Начать экзамен по списку</button>
   </div>
   <div id="selectedPhrases"></div>
-  <div id="examArea"></div>
  </section>
  <p class="muted small">Сохранённые списки и фразы хранятся на сервере в SQLite и доступны после входа с других устройств. Экспорт JSON позволяет создать резервную копию.</p>
 </main>
+<div id="examModal" aria-hidden="true">
+ <div class="exam-dialog" role="dialog" aria-modal="true" aria-labelledby="examModalTitle">
+  <div class="exam-dialog-head">
+   <strong id="examModalTitle">Экзамен</strong>
+   <button type="button" class="exam-close" id="closeExam">Закрыть ✕</button>
+  </div>
+  <div id="examArea"></div>
+ </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 
@@ -192,26 +210,41 @@ function norm(s){return String(s||'').toLowerCase().trim().replace(/[’‘]/g,"
 function startExam(){
  const l=namedLists.find(x=>x.id===selectedId);if(!l||!l.items.length)return;
  $('selectedPhrases').classList.add('hidden');
- examItems=[...l.items];examIndex=0;examMistakes=[];examCorrect=0;examDirection=$('direction').value;renderQuestion();
+ examItems=[...l.items];examIndex=0;examMistakes=[];examCorrect=0;examDirection=$('direction').value;
+ $('examModal').classList.add('open');$('examModal').setAttribute('aria-hidden','false');
+ renderQuestion();
 }
 $('startExam').addEventListener('click',startExam);
+function closeExam(){
+ $('examModal').classList.remove('open');$('examModal').setAttribute('aria-hidden','true');
+ $('selectedPhrases').classList.remove('hidden');
+ $('examArea').replaceChildren();
+}
+$('closeExam').addEventListener('click',closeExam);
 function renderQuestion(){
  const area=$('examArea');area.replaceChildren();if(examIndex>=examItems.length){renderResult();return}
  answered=false;const item=examItems[examIndex];const q=examDirection==='ru-en'?item.translation:item.phrase;const expected=examDirection==='ru-en'?item.phrase:item.translation;
  const progress=document.createElement('div');progress.className='muted';progress.textContent=`Вопрос ${examIndex+1} из ${examItems.length}`;
  const prompt=document.createElement('div');prompt.className='question';prompt.textContent=q;
- const input=document.createElement('input');input.type='text';input.lang=examDirection==='ru-en'?'en':'ru';input.spellcheck=true;input.placeholder=examDirection==='ru-en'?'Перевод на английский':'Перевод на русский';input.style.width='100%';input.autocomplete='off';
- const feedback=document.createElement('div');
+ const input=document.createElement('input');input.type='text';input.lang=examDirection==='ru-en'?'en':'ru';input.spellcheck=true;input.placeholder=examDirection==='ru-en'?'Перевод на английский':'Перевод на русский';input.autocomplete='off';
+ const feedback=document.createElement('div');feedback.className='feedback hidden';
  const actions=document.createElement('div');actions.className='row';
- const check=document.createElement('button');check.textContent='Проверить';
- const next=document.createElement('button');next.className='secondary';next.textContent=examIndex===examItems.length-1?'Завершить':'Следующая фраза';next.hidden=true;
+ const check=document.createElement('button');check.id='examCheck';check.textContent='Проверить';
+ const next=document.createElement('button');next.id='examNext';next.className='secondary';next.textContent=examIndex===examItems.length-1?'Завершить':'Следующая фраза';next.hidden=true;
  check.onclick=()=>{if(answered||!input.value.trim())return;answered=true;const ok=norm(input.value)===norm(expected);feedback.className='feedback '+(ok?'good':'bad');if(ok){examCorrect++;feedback.textContent='Верно!'}else{examMistakes.push(item);feedback.textContent='Правильный ответ: '+expected}input.disabled=true;check.hidden=true;next.hidden=false;next.focus()};
- input.onkeydown=e=>{if(e.key==='Enter'){if(!answered)check.click();else next.click()}};
  next.onclick=()=>{examIndex++;renderQuestion()};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!answered)check.click();else next.click()}});
  actions.append(check,next);area.append(progress,prompt,input,feedback,actions);input.focus();
 }
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||!$('examModal').classList.contains('open'))return;
+ if(e.target instanceof Element && e.target.closest('button'))return;
+ e.preventDefault();
+ const check=$('examCheck'),next=$('examNext');
+ if(answered){if(next&&!next.hidden)next.click()}
+ else if(check&&!check.hidden)check.click();
+});
 function renderResult(){
- $('selectedPhrases').classList.remove('hidden');
  const area=$('examArea');area.replaceChildren();const box=document.createElement('div');const h=document.createElement('h3');h.textContent='Экзамен завершён';const p=document.createElement('p');p.textContent=`Результат: ${examCorrect} из ${examItems.length} · ${Math.round(examCorrect/examItems.length*100)}%`;box.append(h,p);
  if(examMistakes.length){const t=document.createElement('p');t.textContent='Ошибок: '+examMistakes.length;box.append(t);examMistakes.forEach(x=>{const d=document.createElement('div');d.className='item';d.textContent=x.translation+' — '+x.phrase;box.append(d)});
  const saveErr=document.createElement('button');saveErr.textContent='Сохранить ошибки отдельным списком';saveErr.onclick=async()=>{const name=prompt('Как назвать список ошибок?',(namedLists.find(x=>x.id===selectedId)?.name||'Ошибки')+' — ошибки');if(!name||!name.trim())return;try{const token=await getCsrf();const result=await api('/api/favorite-lists',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':token},body:JSON.stringify({name:name.trim().slice(0,80),items:examMistakes.map(x=>({phrase:x.phrase,translation:x.translation,lesson_title:x.lesson_title||'Ошибки',lesson_url:x.lesson_url||'/'}))})});await loadNamed();alert('Список ошибок сохранён на сервере.');}catch(e){alert(e.message)}};box.append(saveErr);
