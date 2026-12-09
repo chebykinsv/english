@@ -207,10 +207,20 @@ $('importFile').addEventListener('change',async e=>{
  }catch(err){alert('Не удалось импортировать: '+err.message)}finally{e.target.value=''}
 });
 function norm(s){return String(s||'').toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.,!?;:]+$/g,'').replace(/\s+/g,' ')}
+function shuffleItems(items){
+ const shuffled=[...items];
+ // Перемешивание Фишера — Йетса: каждый запуск даёт случайный порядок,
+ // не меняя исходный порядок фраз в сохранённом списке.
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ return shuffled;
+}
 function startExam(){
  const l=namedLists.find(x=>x.id===selectedId);if(!l||!l.items.length)return;
  $('selectedPhrases').classList.add('hidden');
- examItems=[...l.items];examIndex=0;examMistakes=[];examCorrect=0;examDirection=$('direction').value;
+ examItems=shuffleItems(l.items);examIndex=0;examMistakes=[];examCorrect=0;examDirection=$('direction').value;
  $('examModal').classList.add('open');$('examModal').setAttribute('aria-hidden','false');
  renderQuestion();
 }
